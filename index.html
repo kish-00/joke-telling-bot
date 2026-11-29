@@ -1,42 +1,144 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-    <link rel="stylesheet" href="style.css">
-    <title>Got Jokes</title>
-</head>
-<body>
-    <container class="main">
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Got Jokes — a tiny joke-telling bot</title>
 
-        <div class="gif">
-            <img src="bailaroboter.gif">
-        </div>
+    <meta name="description" content="A tiny browser-based joke-telling bot with speech synthesis, safe-mode jokes, categories, and offline support.">
+    <meta name="theme-color" content="#0b1220">
+    <meta name="color-scheme" content="dark light">
+    <link rel="canonical" href="https://kish-00.github.io/JokeTellingBot/">
 
-        <div class="joke">
-            <div class="tell-me">
-                <button id="btn">TELL ME A JOKE</button>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="manifest" href="./manifest.webmanifest">
+
+    <link rel="preconnect" href="https://v2.jokeapi.dev" crossorigin>
+    <link rel="stylesheet" href="./styles/main.css">
+
+    <meta property="og:title" content="Got Jokes">
+    <meta property="og:description" content="A tiny browser-based joke-telling bot with speech synthesis and offline support.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://kish-00.github.io/JokeTellingBot/">
+    <meta name="twitter:card" content="summary">
+  </head>
+
+  <body>
+    <a class="skip-link" href="#joke">Skip to joke</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="./">
+          <span class="brand-emoji" aria-hidden="true">😂</span>
+          <span class="brand-text">Got Jokes</span>
+        </a>
+
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Toggle light mode">
+          <span aria-hidden="true">☀️</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" class="site-main">
+      <div class="container layout">
+        <section class="card stage" aria-labelledby="joke-heading">
+          <picture>
+            <source srcset="./assets/dancing-robot.webp" type="image/webp">
+            <img
+              class="robot"
+              src="./assets/dancing-robot.gif"
+              alt="A cartoon robot dancing"
+              width="500"
+              height="372"
+              decoding="async"
+            >
+          </picture>
+
+          <h1 class="stage-title">Got Jokes</h1>
+          <p class="stage-subtitle">A tiny joke-telling bot for your browser.</p>
+
+          <h2 id="joke-heading" class="sr-only">Joke</h2>
+          <div id="joke" class="joke" aria-live="polite">
+            <p class="placeholder">Press the button and I’ll tell you a joke.</p>
+          </div>
+
+          <div class="controls">
+            <button id="new-joke" class="primary" type="button">Tell me a joke</button>
+
+            <div class="speech-controls" role="group" aria-label="Speech controls">
+              <button id="speech-toggle" class="secondary" type="button">Play</button>
+              <button id="speech-stop" class="secondary" type="button">Stop</button>
+              <button id="speech-replay" class="secondary" type="button">Replay</button>
             </div>
+          </div>
 
-            <select name="voice" id="voice">
-                <option disabled selected>Select a voice</option>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+        </section>
+
+        <aside class="card settings" aria-labelledby="settings-heading">
+          <h2 id="settings-heading">Settings</h2>
+
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="Any">Any</option>
+              <option value="Programming">Programming</option>
+              <option value="Misc">Misc</option>
+              <option value="Pun">Pun</option>
+              <option value="Spooky">Spooky</option>
+              <option value="Christmas">Christmas</option>
             </select>
+          </div>
 
-            <div id="full-text">
-                <article id="text"></article>
+          <label class="checkbox">
+            <input type="checkbox" id="safe-mode" checked>
+            <span>Safe mode</span>
+          </label>
+
+          <details class="speech-settings">
+            <summary>Voice settings</summary>
+
+            <div class="field">
+              <label for="voice">Voice</label>
+              <select id="voice"></select>
             </div>
-        </div>
 
-    </container>
+            <div class="field">
+              <label for="rate">Rate</label>
+              <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
+            </div>
 
-    <footer>
+            <div class="field">
+              <label for="pitch">Pitch</label>
+              <input type="range" id="pitch" min="0" max="2" step="0.1" value="1">
+            </div>
+
+            <div class="field">
+              <label for="volume">Volume</label>
+              <input type="range" id="volume" min="0" max="1" step="0.1" value="1">
+            </div>
+          </details>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>We add fun to code 😂</p>
         <p>
-        We Add Fun To Code 😂 
-         By <a target="_blank" href="https://github.com/MahmoudSafan">Kinuthia Wachira</a>
+          <a href="https://github.com/kish-00" rel="noopener noreferrer">
+            Built by kish-00
+          </a>
         </p>
+      </div>
     </footer>
-    <script src="script.js"></script>
-</body>
-</html> 
+
+    <noscript>
+      <div class="noscript">
+        Got Jokes needs JavaScript to fetch jokes and use speech synthesis.
+      </div>
+    </noscript>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

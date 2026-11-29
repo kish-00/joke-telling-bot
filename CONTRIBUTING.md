@@ -1,0 +1,160 @@
+# Contributing to Got Jokes
+
+Thanks for helping improve Got Jokes. This project is intentionally small and dependency-free at runtime, so contributions should keep it simple, accessible, and easy to deploy as a static site.
+
+## Before you start
+
+- Check existing issues and pull requests to avoid duplicate work.
+- For large changes, open an issue first so the approach can be discussed.
+- All contributions are welcome: bug fixes, accessibility improvements, tests, docs, and small feature enhancements.
+
+## Development setup
+
+You need Node.js 22 or newer.
+
+```bash
+git clone https://github.com/kish-00/JokeTellingBot.git
+cd JokeTellingBot
+npm install
+npm start
+```
+
+Open http://localhost:5173.
+
+Because the app uses ES modules and a service worker, do not open `index.html` directly from disk. Serve the directory over HTTP.
+
+If you do not want to use `npm start`, this also works:
+
+```bash
+python3 -m http.server 5173
+```
+
+## Branching
+
+- `main` is the default branch and represents the deployed site.
+- Create a focused branch for your work:
+
+```bash
+git checkout -b fix/voice-list-duplicates
+```
+
+or
+
+```bash
+git checkout -b feature/favorites
+```
+
+Keep each pull request focused on one concern.
+
+## Making changes
+
+### Code style
+
+- Use plain JavaScript ES modules. Do not add runtime dependencies without discussing it first.
+- Prefer small, clear functions over clever abstractions.
+- Keep the app working without JavaScript-dependent inline styles.
+- Use `textContent` for joke text. Never render API data with `innerHTML`.
+- Follow the existing file layout:
+
+```text
+src/api.js          JokeAPI requests and joke normalization
+src/speech.js       Web Speech API wrapper
+src/settings.js     localStorage-backed preferences
+src/ui.js           DOM rendering helpers
+src/main.js         App wiring
+styles/main.css     Design system and layout
+sw.js               Offline app shell cache
+tests/              Node tests
+```
+
+### Accessibility
+
+The project aims to stay keyboard-friendly and screen-reader friendly. When changing UI:
+
+- Label every control.
+- Keep joke output in an `aria-live` region.
+- Maintain visible focus states.
+- Check color contrast in both themes.
+- Respect `prefers-reduced-motion`.
+- Do not rely on color alone to communicate state.
+
+### Safe mode and categories
+
+- Safe mode and flag blacklisting should stay enabled by default.
+- The source of truth for supported categories is `supportedCategories` in `src/api.js`.
+- If you add a category, also update the static options in `index.html` so the non-enhanced markup stays sensible.
+- Offline jokes live in `src/fallbackJokes.js`. Keep them family-friendly and assign the correct category.
+
+### Service worker
+
+If you add or rename a cached asset:
+
+1. Add it to `APP_SHELL` in `sw.js`.
+2. Increment `CACHE_VERSION` in `sw.js`.
+3. Test that the app still works offline after a hard refresh.
+
+## Testing
+
+Run all checks before opening a pull request:
+
+```bash
+npm install
+npm test
+```
+
+`npm test` runs:
+
+- ESLint via `npm run lint`
+- Node tests in `tests/`
+
+### What to test
+
+Add or update tests when you change:
+
+- JokeAPI URL construction
+- Joke response normalization
+- Error handling
+- Settings parsing or defaults
+
+For UI changes, include manual verification steps in the pull request. Browser automation can be added later if the test surface grows.
+
+## Pull requests
+
+A good pull request includes:
+
+- A short description of the change
+- Why the change is needed
+- How it was tested
+- Screenshots or screen recordings for visible UI changes
+- Any follow-up work or known limitations
+
+Use an imperative, present-tense commit message, for example:
+
+```text
+Fix duplicate voice options
+Add favorites to settings panel
+Document service worker cache updates
+```
+
+Avoid bundling unrelated changes into one pull request.
+
+## Reporting bugs
+
+Use the bug report issue template and include:
+
+- Browser and version
+- Operating system
+- Steps to reproduce
+- Expected and actual behavior
+- Console errors, if any
+- Selected speech voice, if the issue involves audio
+
+## Deployment
+
+Merging to `main` runs CI and deploys the site through GitHub Actions. You do not need to deploy manually.
+
+If a deployment fails, check the Actions tab for the `CI` and `Deploy to GitHub Pages` workflows.
+
+## License
+
+By contributing, you agree that your contribution will be licensed under the project's MIT License.

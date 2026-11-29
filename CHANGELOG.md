@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Expanded README with architecture, deployment, troubleshooting, and browser support details
+- Added `CONTRIBUTING.md` with development, testing, and pull request guidelines
+- Added bug report and feature request issue templates
+- Added a pull request template
+
 ## 0.1.0
 
 - Refactored the app into modular JavaScript

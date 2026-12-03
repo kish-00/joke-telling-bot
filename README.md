@@ -1,11 +1,11 @@
 # Got Jokes
 
-[![CI](https://github.com/kish-00/JokeTellingBot/actions/workflows/ci.yml/badge.svg)](https://github.com/kish-00/JokeTellingBot/actions/workflows/ci.yml)
-[![Deploy to GitHub Pages](https://github.com/kish-00/JokeTellingBot/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/kish-00/JokeTellingBot/actions/workflows/deploy-pages.yml)
+[![CI](https://github.com/kish-00/joke-telling-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/kish-00/joke-telling-bot/actions/workflows/ci.yml)
+[![Deploy to GitHub Pages](https://github.com/kish-00/joke-telling-bot/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/kish-00/joke-telling-bot/actions/workflows/deploy-pages.yml)
 
 A tiny browser-based joke-telling bot with speech synthesis, safe-mode jokes, category filters, and offline support.
 
-Live demo: https://kish-00.github.io/JokeTellingBot/
+Live demo: https://kish-00.github.io/joke-telling-bot/
 
 ## Features
 
@@ -26,8 +26,8 @@ Live demo: https://kish-00.github.io/JokeTellingBot/
 Requirements: Node.js 22 or newer.
 
 ```bash
-git clone https://github.com/kish-00/JokeTellingBot.git
-cd JokeTellingBot
+git clone https://github.com/kish-00/joke-telling-bot.git
+cd joke-telling-bot
 npm install
 npm start
 ```

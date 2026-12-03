@@ -13,8 +13,8 @@ Thanks for helping improve Got Jokes. This project is intentionally small and de
 You need Node.js 22 or newer.
 
 ```bash
-git clone https://github.com/kish-00/JokeTellingBot.git
-cd JokeTellingBot
+git clone https://github.com/kish-00/joke-telling-bot.git
+cd joke-telling-bot
 npm install
 npm start
 ```

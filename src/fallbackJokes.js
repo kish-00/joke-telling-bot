@@ -1,4 +1,14 @@
-const fallbackJokes = [
+import { pickWeightedJoke } from "./reactions.js";
+
+// Conventions for this collection:
+// - `author` is a named human credit ("kish-00"). Only credited jokes show
+//   the credit line under the joke. Anonymous folk jokes carry no `author`.
+// - `origin` is provenance kept for the record; it is not displayed without
+//   an author.
+// - `source` is the provider marker set by the picker ("jokeapi"/"fallback")
+//   and is never part of the joke's data here.
+
+export const fallbackJokes = [
   {
     id: "local-1",
     type: "single",
@@ -75,15 +85,101 @@ const fallbackJokes = [
     type: "single",
     category: "Misc",
     text: "My wife told me to stop impersonating a flamingo. I had to put my foot down."
+  },
+  {
+    id: "local-13",
+    type: "single",
+    category: "Pun",
+    author: "kish-00",
+    text: "I’d tell you a chemistry joke, but I know I wouldn’t get a reaction."
+  },
+  {
+    id: "local-14",
+    type: "twopart",
+    category: "Programming",
+    author: "kish-00",
+    setup: "Why did the function go to therapy?",
+    delivery: "It had too many return issues."
+  },
+  {
+    id: "classic-1",
+    type: "single",
+    category: "Classics",
+    origin: "Folk joke in print since the 1800s",
+    text: "Why did the chicken cross the road? To get to the other side."
+  },
+  {
+    id: "classic-2",
+    type: "twopart",
+    category: "Classics",
+    origin: "Vaudeville-era joke riddle, early 1900s",
+    setup: "What’s black and white and red all over?",
+    delivery: "A newspaper."
+  },
+  {
+    id: "classic-3",
+    type: "twopart",
+    category: "Classics",
+    origin: "Vaudeville-era joke riddle, early 1900s",
+    setup: "What did the big chimney say to the little chimney?",
+    delivery: "You’re too young to smoke."
+  },
+  {
+    id: "classic-4",
+    type: "twopart",
+    category: "Classics",
+    origin: "Folk joke collected before 1930",
+    setup: "What did one wall say to the other wall?",
+    delivery: "I’ll meet you at the corner."
+  },
+  {
+    id: "classic-5",
+    type: "twopart",
+    category: "Classics",
+    origin: "Folk joke collected before 1930",
+    setup: "What’s brown and sticky?",
+    delivery: "A stick."
+  },
+  {
+    id: "classic-6",
+    type: "twopart",
+    category: "Classics",
+    origin: "Vaudeville-era joke riddle, early 1900s",
+    setup: "Why do firemen wear red suspenders?",
+    delivery: "To keep their pants up."
+  },
+  {
+    id: "classic-7",
+    type: "twopart",
+    category: "Classics",
+    origin: "Folk wordplay collected before 1930",
+    setup: "How do you catch a unique rabbit?",
+    delivery: "Unique up on it."
   }
 ];
 
-export function randomFallbackJoke(category = "Any") {
-  const pool =
-    category === "Any"
-      ? fallbackJokes
-      : fallbackJokes.filter((joke) => joke.category === category);
+function poolFor(category = "Any") {
+  if (category === "Any") {
+    return fallbackJokes;
+  }
 
-  const jokes = pool.length > 0 ? pool : fallbackJokes;
-  return { ...jokes[Math.floor(Math.random() * jokes.length)], source: "fallback" };
+  const pool = fallbackJokes.filter((joke) => joke.category === category);
+
+  return pool.length > 0 ? pool : fallbackJokes;
+}
+
+export function classicsPool() {
+  return fallbackJokes.filter((joke) => joke.category === "Classics");
+}
+
+export function randomFallbackJoke(category = "Any", reactions = {}) {
+  const joke = pickWeightedJoke(poolFor(category), reactions);
+
+  return { ...joke, source: "fallback" };
+}
+
+export function randomClassicsJoke(reactions = {}) {
+  const joke = pickWeightedJoke(classicsPool(), reactions);
+
+  return { ...joke, source: "fallback" };
 }

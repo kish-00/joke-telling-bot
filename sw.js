@@ -1,4 +1,4 @@
-const CACHE_VERSION = "got-jokes-v2";
+const CACHE_VERSION = "got-jokes-v3";
 
 const APP_SHELL = [
   "./",
@@ -11,6 +11,7 @@ const APP_SHELL = [
   "./src/speech.js",
   "./src/settings.js",
   "./src/ui.js",
+  "./src/reactions.js",
   "./src/fallbackJokes.js",
   "./assets/dancing-robot.gif",
   "./assets/dancing-robot.webp"

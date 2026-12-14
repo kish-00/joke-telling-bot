@@ -351,6 +351,134 @@ a:hover {
   color: var(--success);
 }
 
+.joke .joke-credit {
+  margin-top: var(--space-3);
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.verdict-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.verdict-controls[hidden] {
+  display: none;
+}
+
+.verdict-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  font-size: 1.35rem;
+  line-height: 1;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+
+.verdict-button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface-3);
+}
+
+.verdict-button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.verdict-button[aria-pressed="true"]:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface-3);
+}
+
+#verdict-bomb[aria-pressed="true"]:not(:disabled) {
+  border-color: var(--danger);
+}
+
+.verdict-button[aria-pressed="true"]:not(:disabled)::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  animation: verdict-pulse 1.6s ease-out infinite;
+}
+
+#verdict-bomb[aria-pressed="true"]:not(:disabled)::before {
+  border-color: var(--danger);
+}
+
+.verdict-button::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%) translateY(0.25rem);
+  transition: opacity 140ms ease, transform 140ms ease;
+  pointer-events: none;
+}
+
+.verdict-button:hover::after,
+.verdict-button:focus::after,
+.verdict-button:focus-visible::after,
+.verdict-button.is-animating::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.verdict-button.is-animating {
+  animation: verdict-pop 320ms ease-out;
+}
+
+@keyframes verdict-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25) rotate(-8deg);
+  }
+  70% {
+    transform: scale(0.96) rotate(3deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes verdict-pulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
 .settings {
   padding: var(--space-5);
 }
@@ -413,6 +541,31 @@ input[type="range"] {
 
 .speech-settings[open] summary {
   margin-bottom: var(--space-4);
+}
+
+.legends {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+}
+
+.legends summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.legends[open] summary {
+  margin-bottom: var(--space-4);
+}
+
+.legends-note {
+  margin: 0 0 var(--space-4);
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.legends-list {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-4);
 }
 
 .site-footer {
@@ -488,5 +641,14 @@ input[type="range"] {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  .verdict-button.is-animating,
+  .verdict-button[aria-pressed="true"]:not(:disabled)::before {
+    animation: none;
+  }
+
+  .verdict-button[aria-pressed="true"]:not(:disabled)::before {
+    opacity: 0.55;
   }
 }

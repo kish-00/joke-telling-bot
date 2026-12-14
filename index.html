@@ -72,6 +72,15 @@
             </div>
           </div>
 
+          <div id="verdict-controls" class="verdict-controls" role="group" aria-label="Joke verdict" hidden>
+            <button id="verdict-good" class="verdict-button" type="button" aria-label="Like this joke" data-tooltip="Like" aria-pressed="false" disabled>
+              <span aria-hidden="true">👍</span>
+            </button>
+            <button id="verdict-bomb" class="verdict-button" type="button" aria-label="Bomb this joke" data-tooltip="Bombed" aria-pressed="false" disabled>
+              <span aria-hidden="true">💣</span>
+            </button>
+          </div>
+
           <p id="status" class="status" role="status" aria-live="polite"></p>
         </section>
 
@@ -87,6 +96,7 @@
               <option value="Pun">Pun</option>
               <option value="Spooky">Spooky</option>
               <option value="Christmas">Christmas</option>
+              <option value="Classics">Classics</option>
             </select>
           </div>
 
@@ -117,6 +127,27 @@
               <label for="volume">Volume</label>
               <input type="range" id="volume" min="0" max="1" step="0.1" value="1">
             </div>
+          </details>
+
+          <details class="legends">
+            <summary>Comedy legends</summary>
+
+            <p class="legends-note">
+              The jokes here are either anonymous folk tradition or community
+              submissions — nobody’s copyrighted act is included. Credit
+              where it’s due:
+            </p>
+
+            <ul class="legends-list">
+              <li>
+                <a href="https://www.georgecarlin.com/" target="_blank" rel="noopener noreferrer">George Carlin — official site</a>
+              </li>
+            </ul>
+
+            <p class="legends-note">
+              Know a legend with an official page worth linking? Pull requests
+              welcome — it’s a one-line change.
+            </p>
           </details>
         </aside>
       </div>

@@ -13,13 +13,19 @@ export class UI {
       rate: root.getElementById("rate"),
       pitch: root.getElementById("pitch"),
       volume: root.getElementById("volume"),
-      themeToggle: root.getElementById("theme-toggle")
+      themeToggle: root.getElementById("theme-toggle"),
+      verdictGood: root.getElementById("verdict-good"),
+      verdictBomb: root.getElementById("verdict-bomb"),
+      verdictControls: root.getElementById("verdict-controls")
     };
   }
 
   setJoke(joke) {
     if (!joke) {
       this.elements.joke.replaceChildren();
+      this.elements.verdictControls.hidden = true;
+      this.setVerdictControlsEnabled(false);
+      this.setReactionState(null);
       return;
     }
 
@@ -42,7 +48,54 @@ export class UI {
       fragment.append(text);
     }
 
+    if (joke.author) {
+      const credit = document.createElement("p");
+      credit.className = "joke-credit";
+      credit.textContent = joke.origin
+        ? `— By ${joke.author} · ${joke.origin}`
+        : `— By ${joke.author}`;
+      fragment.append(credit);
+    }
+
     this.elements.joke.replaceChildren(fragment);
+    this.elements.verdictControls.hidden = false;
+    this.setVerdictControlsEnabled(true);
+    this.setReactionState(null);
+  }
+
+  setReactionState(reaction) {
+    const verdict = reaction && reaction.verdict;
+
+    [
+      { button: this.elements.verdictGood, matches: verdict === "good" },
+      { button: this.elements.verdictBomb, matches: verdict === "bomb" }
+    ].forEach(({ button, matches }) => {
+      button.setAttribute("aria-pressed", String(matches));
+
+      if (!matches) {
+        button.classList.remove("is-animating");
+        return;
+      }
+
+      // Replay the pop on every verdict application, so keyboard activation
+      // animates the same way a mouse click does.
+      button.classList.remove("is-animating");
+      void button.offsetWidth;
+      button.classList.add("is-animating");
+      button.addEventListener(
+        "animationend",
+        () => button.classList.remove("is-animating"),
+        { once: true }
+      );
+    });
+  }
+
+  setVerdictControlsEnabled(isEnabled) {
+    const { verdictGood, verdictBomb } = this.elements;
+
+    [verdictGood, verdictBomb].forEach((button) => {
+      button.disabled = !isEnabled;
+    });
   }
 
   setStatus(message = "", variant = "info") {

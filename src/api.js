@@ -16,7 +16,8 @@ export const supportedCategories = [
   "Misc",
   "Pun",
   "Spooky",
-  "Christmas"
+  "Christmas",
+  "Classics"
 ];
 
 export function buildJokeUrl({
@@ -93,7 +94,8 @@ async function fetchWithTimeout(url, timeout = 8000) {
 
 export async function fetchJoke({
   category = "Any",
-  safeMode = true
+  safeMode = true,
+  reactions = {}
 } = {}) {
   try {
     const response = await fetchWithTimeout(buildJokeUrl({ category, safeMode }));
@@ -112,6 +114,6 @@ export async function fetchJoke({
       throw new Error("The joke request timed out.");
     }
 
-    return randomFallbackJoke(category);
+    return randomFallbackJoke(category, reactions);
   }
 }

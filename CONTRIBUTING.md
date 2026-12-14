@@ -60,8 +60,10 @@ Keep each pull request focused on one concern.
 src/api.js          JokeAPI requests and joke normalization
 src/speech.js       Web Speech API wrapper
 src/settings.js     localStorage-backed preferences
+src/reactions.js    Verdict storage and weighted joke picking
 src/ui.js           DOM rendering helpers
 src/main.js         App wiring
+src/fallbackJokes.js Offline and classics joke collections
 styles/main.css     Design system and layout
 sw.js               Offline app shell cache
 tests/              Node tests
@@ -84,6 +86,22 @@ The project aims to stay keyboard-friendly and screen-reader friendly. When chan
 - The source of truth for supported categories is `supportedCategories` in `src/api.js`.
 - If you add a category, also update the static options in `index.html` so the non-enhanced markup stays sensible.
 - Offline jokes live in `src/fallbackJokes.js`. Keep them family-friendly and assign the correct category.
+
+### Adding jokes and giving credit
+
+Fallback jokes live in `src/fallbackJokes.js`. The credit line under a joke only appears when a **named human** is credited — anonymous material shows no credit.
+
+- When the joke is yours, set `author` to your name or handle, for example `"kish-00"`. The UI renders it as "By kish-00".
+- Anonymous folk jokes get **no** `author` field. Note their history in an `origin` field instead, for example `"Folk joke in print since the 1800s"`. `origin` is provenance kept for the record; it is not displayed without an author.
+- Do not add jokes copied from copyrighted material. Verbatim routines, bits, or quotes from living or estate-managed comedians are not acceptable, even with credit. Original material, folk tradition, and your own jokes are the only kinds that ship.
+- Keep `source` untouched — it is the provider marker (`jokeapi`/`fallback`) set by the pickers, not part of the joke data.
+
+### Verdicts
+
+Users can mark jokes as killed or bombed. Verdicts live in `localStorage` under `got-jokes:reactions` and are read by the weighted picker in `src/reactions.js`:
+
+- Bombed jokes are skipped while alternatives exist, then served uniformly rather than never.
+- Killed jokes are weighted higher so the bot repeats what the audience liked.
 
 ### Service worker
 

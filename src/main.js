@@ -2,11 +2,22 @@ import { fetchJoke, supportedCategories } from "./api.js";
 import { SpeechController } from "./speech.js";
 import { loadSettings, saveSettings } from "./settings.js";
 import { UI } from "./ui.js";
+import {
+  clearReaction,
+  loadReactions,
+  setReaction
+} from "./reactions.js";
+import { randomClassicsJoke } from "./fallbackJokes.js";
 
 const ui = new UI();
 const speech = new SpeechController();
 let settings = loadSettings();
 let currentJoke = null;
+let reactions = loadReactions();
+
+// Roughly one in five "Any" requests is served from the local classics
+// collection so the category stays discoverable while online.
+const CLASSICS_SHARE = 0.2;
 
 function speakCurrentJoke() {
   if (!currentJoke || !speech.supported) {
@@ -29,29 +40,64 @@ function speakCurrentJoke() {
 async function loadJoke() {
   ui.setBusy(true);
   ui.setStatus("");
+  ui.setVerdictControlsEnabled(false);
   speech.stop();
 
   try {
-    const joke = await fetchJoke({
-      category: settings.category,
-      safeMode: settings.safeMode
-    });
+    let joke;
+    let fromClassics = false;
+
+    if (settings.category === "Any" && Math.random() < CLASSICS_SHARE) {
+      fromClassics = true;
+      joke = randomClassicsJoke(reactions);
+    } else {
+      joke = await fetchJoke({
+        category: settings.category,
+        safeMode: settings.safeMode,
+        reactions
+      });
+    }
 
     currentJoke = joke;
     ui.setJoke(joke);
+    ui.setReactionState(reactions[joke.id]);
 
-    if (joke.source === "fallback") {
+    if (joke.source === "fallback" && !fromClassics) {
       ui.setStatus("Showing an offline joke.", "success");
-    } else {
-      ui.setStatus("");
     }
 
     speakCurrentJoke();
   } catch (error) {
+    ui.setVerdictControlsEnabled(Boolean(currentJoke));
     ui.setStatus(error.message, "error");
   } finally {
     ui.setBusy(false);
   }
+}
+
+function rateJoke(verdict) {
+  if (!currentJoke) {
+    return;
+  }
+
+  const previous = reactions[currentJoke.id];
+  const isSameVerdict = Boolean(previous) && previous.verdict === verdict;
+
+  if (isSameVerdict) {
+    reactions = clearReaction(currentJoke.id);
+    ui.setStatus("Verdict cleared — it’s back in the rotation.");
+  } else {
+    reactions = setReaction(currentJoke.id, verdict);
+
+    ui.setStatus(
+      verdict === "good"
+        ? "👍 Marked as a keeper — I’ll tell it again."
+        : "💣 Bombed. That one’s grounded — I’ll skip it from now on.",
+      verdict === "good" ? "success" : "error"
+    );
+  }
+
+  ui.setReactionState(reactions[currentJoke.id]);
 }
 
 function persistSettings() {
@@ -87,6 +133,9 @@ function initTheme() {
 
 function initJokeControls() {
   ui.elements.newJoke.addEventListener("click", loadJoke);
+
+  ui.elements.verdictGood.addEventListener("click", () => rateJoke("good"));
+  ui.elements.verdictBomb.addEventListener("click", () => rateJoke("bomb"));
 
   ui.elements.category.addEventListener("change", (event) => {
     settings.category = event.target.value;

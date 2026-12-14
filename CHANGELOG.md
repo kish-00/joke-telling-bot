@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added 👍/💣 verdict buttons with hover labels and pop/pulse animations; bombed jokes are re-served less often and liked ones more often via weighted picking (`src/reactions.js`)
+- Added the Classics category with public-domain folk jokes
+- Added credit lines for named authors, with a Comedy legends panel linking to official sources
 - Expanded README with architecture, deployment, troubleshooting, and browser support details
 - Added `CONTRIBUTING.md` with development, testing, and pull request guidelines
 - Added bug report and feature request issue templates

@@ -15,6 +15,9 @@ Live demo: https://kish-00.github.io/joke-telling-bot/
 - Safe-mode filtering by default
 - Browser text-to-speech controls
 - Voice, rate, pitch, and volume settings
+- 👍/💣 verdicts — mark a joke as a keeper or a bomb and the bot re-serves accordingly
+- A "Classics" category of public-domain folk jokes
+- Joke credits shown under every joke
 - Light and dark themes
 - Offline joke fallback
 - Installable as a PWA
@@ -61,8 +64,9 @@ This runs ESLint and the Node test suite. All checks must pass before a pull req
 │   ├── api.js                  JokeAPI client and normalization
 │   ├── speech.js               Web Speech API wrapper
 │   ├── settings.js             localStorage-backed preferences
+│   ├── reactions.js            Verdict storage and weighted joke picking
 │   ├── ui.js                   DOM rendering helpers
-│   └── fallbackJokes.js        Small offline joke set
+│   └── fallbackJokes.js        Offline, classics, and community joke set
 ├── assets/                     Robot image in WebP and GIF formats
 ├── tests/                      Node tests
 ├── sw.js                       Offline app shell cache
@@ -91,6 +95,28 @@ speech.speak()
 ```
 
 Safe mode is enabled by default. Potentially sensitive flags are blacklisted so the default experience stays family-friendly.
+
+## Verdicts and how the bot learns
+
+Every joke gets a **Killed** (👍) or **Bombed** (💣) verdict once one is on screen. Verdicts are stored per browser in `localStorage` under `got-jokes:reactions` — there is no backend, so ratings are personal to each visitor.
+
+When the bot picks a joke from its local collections (`src/fallbackJokes.js`), `pickWeightedJoke` in `src/reactions.js` skews the choice:
+
+- Bombed jokes are skipped while any unrated or liked alternatives remain. If every joke in the pool is bombed, the bot serves uniformly instead of refusing.
+- Jokes you killed are three times as likely to come back.
+- Unrated jokes are unchanged.
+
+Feedback appears in the status line, for example *"Bombed. That one's grounded — I'll skip it from now on."*
+
+## Jokes and credits
+
+Fallback jokes live in `src/fallbackJokes.js`. A credit line appears under a joke only when a **named human** is credited — community submissions carry an `author` field (your handle) and the bot renders it as "By {handle}". Anonymous folk jokes deliberately carry no `author`, so they show no credit line at all rather than a placeholder. Their history lives in an `origin` field kept for the record.
+
+Jokes from JokeAPI arrive without any author, so they show no credit line either.
+
+Only original, folk-tradition, and community-submitted jokes ship. Verbatim routines from comedians are not included, even with credit — the sidebar's **Comedy legends** panel links to official sources instead.
+
+## PWA and offline support
 
 ## PWA and offline support
 

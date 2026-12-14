@@ -103,6 +103,8 @@ Users can mark jokes as killed or bombed. Verdicts live in `localStorage` under 
 - Bombed jokes are skipped while alternatives exist, then served uniformly rather than never.
 - Killed jokes are weighted higher so the bot repeats what the audience liked.
 
+Rating a joke is visual-only feedback (icon swap plus a floating reaction emoji). The status line is reserved for offline, speech, and API messages — do not write verdict feedback into it. Screen-reader users get the same information from `#verdict-announcement`, a visually-hidden live region that `ui.announceVerdict()` writes to. Any animation added there must respect `prefers-reduced-motion` and stay decorative.
+
 ### Service worker
 
 If you add or rename a cached asset:

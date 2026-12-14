@@ -359,6 +359,7 @@ a:hover {
 }
 
 .verdict-controls {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -404,6 +405,41 @@ a:hover {
   border-color: var(--danger);
 }
 
+.verdict-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+
+.verdict-button .verdict-idle {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.verdict-button .verdict-active {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.verdict-button[aria-pressed="true"] .verdict-idle {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.verdict-button[aria-pressed="true"] .verdict-active {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 120ms ease,
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 .verdict-button[aria-pressed="true"]:not(:disabled)::before {
   content: "";
   position: absolute;
@@ -440,13 +476,18 @@ a:hover {
 .verdict-button:hover::after,
 .verdict-button:focus::after,
 .verdict-button:focus-visible::after,
-.verdict-button.is-animating::after {
+.verdict-button.is-popping::after,
+.verdict-button.is-shaking::after {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
 
-.verdict-button.is-animating {
+.verdict-button.is-popping {
   animation: verdict-pop 320ms ease-out;
+}
+
+.verdict-button.is-shaking {
+  animation: verdict-shake 420ms ease-out;
 }
 
 @keyframes verdict-pop {
@@ -476,6 +517,127 @@ a:hover {
   100% {
     opacity: 0;
     transform: scale(1.4);
+  }
+}
+
+@keyframes verdict-shake {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  20% {
+    transform: translateX(-4px) rotate(-3deg);
+  }
+  40% {
+    transform: translateX(4px) rotate(3deg);
+  }
+  60% {
+    transform: translateX(-3px) rotate(-2deg);
+  }
+  80% {
+    transform: translateX(3px) rotate(2deg);
+  }
+}
+
+/* Floating reaction emoji. Motion, timing, and the three randomized
+   distance/duration variants are modeled on YouTube's reaction
+   fountain (their transVert01/02/03 keyframes), scaled for this layout:
+   rise, hold, shrink to half size, fade out. */
+.verdict-reaction {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.verdict-controls[hidden] .verdict-reaction {
+  display: none;
+}
+
+.verdict-reaction-anchor {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 50%;
+  width: 2.75rem;
+  margin-left: -1.375rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.verdict-reaction-emoji {
+  display: inline-block;
+  font-size: 2.75rem;
+  line-height: 1;
+  transform-origin: center;
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+
+.verdict-reaction-emoji--near {
+  animation-name: verdict-reaction-near;
+  animation-duration: 0.8s;
+}
+
+.verdict-reaction-emoji--mid {
+  animation-name: verdict-reaction-mid;
+  animation-duration: 0.9s;
+}
+
+.verdict-reaction-emoji--far {
+  animation-name: verdict-reaction-far;
+  animation-duration: 1s;
+}
+
+.verdict-reaction-emoji--near,
+.verdict-reaction-emoji--mid,
+.verdict-reaction-emoji--far {
+  animation-timing-function: linear;
+}
+
+@keyframes verdict-reaction-near {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-50px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100px) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes verdict-reaction-mid {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-60px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-120px) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes verdict-reaction-far {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-70px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-140px) scale(0.5);
+    opacity: 0;
   }
 }
 
@@ -643,12 +805,21 @@ input[type="range"] {
     animation-iteration-count: 1 !important;
   }
 
-  .verdict-button.is-animating,
-  .verdict-button[aria-pressed="true"]:not(:disabled)::before {
+  .verdict-button.is-popping,
+  .verdict-button.is-shaking,
+  .verdict-reaction-emoji {
     animation: none;
+  }
+
+  /* No travel: the reaction emoji appears in place and is cleared by
+     the timer in spawnReaction(). */
+  .verdict-reaction-emoji {
+    opacity: 1;
+    transform: scale(1);
   }
 
   .verdict-button[aria-pressed="true"]:not(:disabled)::before {
     opacity: 0.55;
+    animation: none;
   }
 }

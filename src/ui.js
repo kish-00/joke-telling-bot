@@ -16,7 +16,9 @@ export class UI {
       themeToggle: root.getElementById("theme-toggle"),
       verdictGood: root.getElementById("verdict-good"),
       verdictBomb: root.getElementById("verdict-bomb"),
-      verdictControls: root.getElementById("verdict-controls")
+      verdictControls: root.getElementById("verdict-controls"),
+      verdictReaction: root.getElementById("verdict-reaction"),
+      verdictAnnouncement: root.getElementById("verdict-announcement")
     };
   }
 
@@ -63,31 +65,90 @@ export class UI {
     this.setReactionState(null);
   }
 
-  setReactionState(reaction) {
+  setReactionState(reaction, { animate = "pop" } = {}) {
     const verdict = reaction && reaction.verdict;
 
     [
-      { button: this.elements.verdictGood, matches: verdict === "good" },
-      { button: this.elements.verdictBomb, matches: verdict === "bomb" }
-    ].forEach(({ button, matches }) => {
+      {
+        button: this.elements.verdictGood,
+        matches: verdict === "good",
+        effect: "is-popping"
+      },
+      {
+        button: this.elements.verdictBomb,
+        matches: verdict === "bomb",
+        effect: "is-shaking"
+      }
+    ].forEach(({ button, matches, effect }) => {
       button.setAttribute("aria-pressed", String(matches));
+      button.classList.remove("is-popping", "is-shaking");
 
-      if (!matches) {
-        button.classList.remove("is-animating");
+      if (!matches || animate === "none") {
         return;
       }
 
-      // Replay the pop on every verdict application, so keyboard activation
-      // animates the same way a mouse click does.
-      button.classList.remove("is-animating");
+      // Replay the effect on every verdict application so keyboard
+      // activation animates the same way a mouse click does.
       void button.offsetWidth;
-      button.classList.add("is-animating");
+      button.classList.add(effect);
       button.addEventListener(
         "animationend",
-        () => button.classList.remove("is-animating"),
+        () => button.classList.remove(effect),
         { once: true }
       );
     });
+  }
+
+  // Floating reaction emoji, styled after the YouTube reaction fountain:
+  // rise, shrink, and fade on linear timing with randomized distance and
+  // duration so consecutive reactions never look identical.
+  spawnReaction(emoji) {
+    const layer = this.elements.verdictReaction;
+
+    if (!emoji || !layer) {
+      return;
+    }
+
+    const variants = ["near", "mid", "far"];
+    const variant = variants[Math.floor(Math.random() * variants.length)];
+
+    const anchor = document.createElement("span");
+    anchor.className = "verdict-reaction-anchor";
+
+    const bubble = document.createElement("span");
+    bubble.className = `verdict-reaction-emoji verdict-reaction-emoji--${variant}`;
+    bubble.textContent = emoji;
+
+    anchor.append(bubble);
+    layer.append(anchor);
+
+    let done = false;
+
+    const remove = () => {
+      if (done) {
+        return;
+      }
+
+      done = true;
+      anchor.remove();
+    };
+
+    bubble.addEventListener("animationend", remove, { once: true });
+    // Belt and braces: also clear by timer so a skipped animation
+    // (reduced motion) never leaves an emoji behind.
+    setTimeout(remove, 1400);
+  }
+
+  announceVerdict(message) {
+    if (!message) {
+      return;
+    }
+
+    const region = this.elements.verdictAnnouncement;
+
+    if (region) {
+      region.textContent = message;
+    }
   }
 
   setVerdictControlsEnabled(isEnabled) {

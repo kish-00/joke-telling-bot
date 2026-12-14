@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-- Added 👍/💣 verdict buttons with hover labels and pop/pulse animations; bombed jokes are re-served less often and liked ones more often via weighted picking (`src/reactions.js`)
+- Verdict buttons are now icon-only: Like morphs 👍 to 😂 and floats a laughing emoji over the joke card; Bomb morphs 💣 to 💥 and floats an explosion emoji, with a shake instead of a pop
+- Reaction motion, timing, and randomized variants are modeled on YouTube's reaction animation; everything respects `prefers-reduced-motion`
+- Verdict feedback is now motion-only on screen — status line reserved for offline and error messages, with a visually-hidden live region announcing verdicts to screen readers
+
+## 0.2.0 — 2026-12-14
+
+- Added 👍/💣 verdict buttons; bombed jokes are re-served less often and liked ones more often via weighted picking (`src/reactions.js`)
 - Added the Classics category with public-domain folk jokes
 - Added credit lines for named authors, with a Comedy legends panel linking to official sources
 - Expanded README with architecture, deployment, troubleshooting, and browser support details

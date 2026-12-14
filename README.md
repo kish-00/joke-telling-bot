@@ -106,7 +106,14 @@ When the bot picks a joke from its local collections (`src/fallbackJokes.js`), `
 - Jokes you killed are three times as likely to come back.
 - Unrated jokes are unchanged.
 
-Feedback appears in the status line, for example *"Bombed. That one's grounded — I'll skip it from now on."*
+### The reaction animation
+
+Rating a joke is all motion, no chatter — the status line stays reserved for offline and error messages.
+
+- **Like** morphs the button from 👍 to 😂 and floats a large 😂 up over the joke card, shrinking and fading out. **Bomb** morphs 💣 to 💥 and floats 💥 with the same motion, and the button shakes instead of popping.
+- The floating emoji uses three randomized distance/duration variants, so consecutive reactions never look identical. The motion, timing, and variant pattern are modeled on YouTube's reaction animation.
+- Screen readers still get told: verdicts are announced through a visually-hidden live region, so the animation is decorative, never load-bearing.
+- Under `prefers-reduced-motion`, the emoji appears in place without traveling and the pop/shake are skipped.
 
 ## Jokes and credits
 

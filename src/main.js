@@ -60,7 +60,9 @@ async function loadJoke() {
 
     currentJoke = joke;
     ui.setJoke(joke);
-    ui.setReactionState(reactions[joke.id]);
+    // Restore the saved verdict without replaying the animation — it
+    // should only play on an actual rating action.
+    ui.setReactionState(reactions[joke.id], { animate: "none" });
 
     if (joke.source === "fallback" && !fromClassics) {
       ui.setStatus("Showing an offline joke.", "success");
@@ -85,19 +87,19 @@ function rateJoke(verdict) {
 
   if (isSameVerdict) {
     reactions = clearReaction(currentJoke.id);
-    ui.setStatus("Verdict cleared — it’s back in the rotation.");
-  } else {
-    reactions = setReaction(currentJoke.id, verdict);
-
-    ui.setStatus(
-      verdict === "good"
-        ? "👍 Marked as a keeper — I’ll tell it again."
-        : "💣 Bombed. That one’s grounded — I’ll skip it from now on.",
-      verdict === "good" ? "success" : "error"
-    );
+    ui.setReactionState(reactions[currentJoke.id], { animate: "none" });
+    ui.announceVerdict("Verdict cleared — it’s back in the rotation.");
+    return;
   }
 
+  reactions = setReaction(currentJoke.id, verdict);
+  const isGood = verdict === "good";
+
   ui.setReactionState(reactions[currentJoke.id]);
+  // The animated emoji is the feedback; the visible status line stays
+  // reserved for real messages (offline, speech, and API errors).
+  ui.spawnReaction(isGood ? "😂" : "💥");
+  ui.announceVerdict(isGood ? "Marked as a keeper." : "Bombed.");
 }
 
 function persistSettings() {

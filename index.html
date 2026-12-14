@@ -73,15 +73,21 @@
           </div>
 
           <div id="verdict-controls" class="verdict-controls" role="group" aria-label="Joke verdict" hidden>
+            <div id="verdict-reaction" class="verdict-reaction" aria-hidden="true"></div>
+
             <button id="verdict-good" class="verdict-button" type="button" aria-label="Like this joke" data-tooltip="Like" aria-pressed="false" disabled>
-              <span aria-hidden="true">👍</span>
+              <span class="verdict-icon verdict-idle" aria-hidden="true">👍</span>
+              <span class="verdict-icon verdict-active" aria-hidden="true">😂</span>
             </button>
+
             <button id="verdict-bomb" class="verdict-button" type="button" aria-label="Bomb this joke" data-tooltip="Bombed" aria-pressed="false" disabled>
-              <span aria-hidden="true">💣</span>
+              <span class="verdict-icon verdict-idle" aria-hidden="true">💣</span>
+              <span class="verdict-icon verdict-active" aria-hidden="true">💥</span>
             </button>
           </div>
 
           <p id="status" class="status" role="status" aria-live="polite"></p>
+          <p id="verdict-announcement" class="sr-only"></p>
         </section>
 
         <aside class="card settings" aria-labelledby="settings-heading">

@@ -65,7 +65,7 @@
           <div class="controls">
             <button id="new-joke" class="primary" type="button">Tell me a joke</button>
 
-            <div class="speech-controls" role="group" aria-label="Speech controls">
+            <div class="speech-controls" role="group" aria-label="Speech controls" hidden>
               <button id="speech-toggle" class="secondary" type="button">Play</button>
               <button id="speech-stop" class="secondary" type="button">Stop</button>
               <button id="speech-replay" class="secondary" type="button">Replay</button>
@@ -87,7 +87,7 @@
           </div>
 
           <p id="status" class="status" role="status" aria-live="polite"></p>
-          <p id="verdict-announcement" class="sr-only"></p>
+          <p id="verdict-announcement" class="sr-only" role="status"></p>
         </section>
 
         <aside class="card settings" aria-labelledby="settings-heading">
@@ -111,7 +111,12 @@
             <span>Safe mode</span>
           </label>
 
-          <details class="speech-settings">
+          <label class="checkbox">
+            <input type="checkbox" id="voice-toggle">
+            <span>Voice</span>
+          </label>
+
+          <details class="speech-settings" hidden>
             <summary>Voice settings</summary>
 
             <div class="field">
@@ -135,26 +140,7 @@
             </div>
           </details>
 
-          <details class="legends">
-            <summary>Comedy legends</summary>
 
-            <p class="legends-note">
-              The jokes here are either anonymous folk tradition or community
-              submissions — nobody’s copyrighted act is included. Credit
-              where it’s due:
-            </p>
-
-            <ul class="legends-list">
-              <li>
-                <a href="https://www.georgecarlin.com/" target="_blank" rel="noopener noreferrer">George Carlin — official site</a>
-              </li>
-            </ul>
-
-            <p class="legends-note">
-              Know a legend with an official page worth linking? Pull requests
-              welcome — it’s a one-line change.
-            </p>
-          </details>
         </aside>
       </div>
     </main>

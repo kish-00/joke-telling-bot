@@ -3,6 +3,7 @@ const STORAGE_KEY = "got-jokes:settings";
 export const defaultSettings = {
   category: "Any",
   safeMode: true,
+  voiceEnabled: false,
   voiceURI: "",
   rate: 1,
   pitch: 1,

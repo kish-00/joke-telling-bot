@@ -13,11 +13,10 @@ Live demo: https://kish-00.github.io/joke-telling-bot/
 - Supports single and two-part jokes
 - Category filtering
 - Safe-mode filtering by default
-- Browser text-to-speech controls
-- Voice, rate, pitch, and volume settings
+- Voice, rate, pitch, and volume settings — voice is off by default; toggle it on to speak jokes
 - 👍/💣 verdicts — mark a joke as a keeper or a bomb and the bot re-serves accordingly
 - A "Classics" category of public-domain folk jokes
-- Joke credits shown under every joke
+- Joke credits shown under every joke — credited authors link to their page
 - Light and dark themes
 - Offline joke fallback
 - Installable as a PWA
@@ -121,9 +120,7 @@ Fallback jokes live in `src/fallbackJokes.js`. A credit line appears under a jok
 
 Jokes from JokeAPI arrive without any author, so they show no credit line either.
 
-Only original, folk-tradition, and community-submitted jokes ship. Verbatim routines from comedians are not included, even with credit — the sidebar's **Comedy legends** panel links to official sources instead.
-
-## PWA and offline support
+Only original, folk-tradition, and community-submitted jokes ship. Verbatim routines from comedians are not included, even with credit.
 
 ## PWA and offline support
 
@@ -150,6 +147,8 @@ Manual deployment is also available with the `Deploy to GitHub Pages` workflow d
 The app works in modern versions of Chrome, Edge, Firefox, and Safari.
 
 Text-to-speech availability depends on the browser and installed system voices. If the Web Speech API is unavailable, the app still displays jokes and disables speech controls.
+
+Voice is off by default. Toggle the Voice checkbox in Settings to speak jokes; enabling it speaks the joke currently on screen.
 
 Service workers require HTTPS or `localhost`.
 

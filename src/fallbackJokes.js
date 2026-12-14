@@ -91,6 +91,7 @@ export const fallbackJokes = [
     type: "single",
     category: "Pun",
     author: "kish-00",
+    url: "https://github.com/kish-00",
     text: "I’d tell you a chemistry joke, but I know I wouldn’t get a reaction."
   },
   {
@@ -98,6 +99,7 @@ export const fallbackJokes = [
     type: "twopart",
     category: "Programming",
     author: "kish-00",
+    url: "https://github.com/kish-00",
     setup: "Why did the function go to therapy?",
     delivery: "It had too many return issues."
   },

@@ -14,6 +14,9 @@ export class UI {
       pitch: root.getElementById("pitch"),
       volume: root.getElementById("volume"),
       themeToggle: root.getElementById("theme-toggle"),
+      voiceToggle: root.getElementById("voice-toggle"),
+      speechControls: root.getElementById("speech-controls"),
+      speechSettings: root.getElementById("speech-settings"),
       verdictGood: root.getElementById("verdict-good"),
       verdictBomb: root.getElementById("verdict-bomb"),
       verdictControls: root.getElementById("verdict-controls"),
@@ -53,9 +56,22 @@ export class UI {
     if (joke.author) {
       const credit = document.createElement("p");
       credit.className = "joke-credit";
-      credit.textContent = joke.origin
-        ? `— By ${joke.author} · ${joke.origin}`
-        : `— By ${joke.author}`;
+
+      const author = document.createElement(joke.url ? "a" : "span");
+      author.textContent = joke.author;
+      if (joke.url) {
+        author.setAttribute("href", joke.url);
+        author.setAttribute("target", "_blank");
+        author.setAttribute("rel", "noopener noreferrer");
+      }
+
+      credit.append(document.createTextNode("— By "));
+      credit.append(author);
+
+      if (joke.origin) {
+        credit.append(document.createTextNode(` · ${joke.origin}`));
+      }
+
       fragment.append(credit);
     }
 
@@ -147,7 +163,31 @@ export class UI {
     const region = this.elements.verdictAnnouncement;
 
     if (region) {
+      // Clear first so repeated identical verdicts re-announce — live
+      // regions only fire when their text changes.
+      region.textContent = "";
+      void region.offsetWidth;
       region.textContent = message;
+    }
+  }
+
+  setVoiceEnabled(isEnabled) {
+    const { speechControls, speechSettings } = this.elements;
+
+    [speechControls, speechSettings].forEach((panel) => {
+      if (panel) {
+        panel.hidden = !isEnabled;
+      }
+    });
+
+    const speechSupported = Boolean(
+      globalThis.window?.speechSynthesis && globalThis.window?.SpeechSynthesisUtterance
+    );
+
+    if (speechControls && isEnabled) {
+      speechControls.querySelectorAll("button").forEach((button) => {
+        button.disabled = !speechSupported;
+      });
     }
   }
 
@@ -210,6 +250,9 @@ export class UI {
     if (!isSupported) {
       speechToggle.textContent = "Speech unavailable";
     }
+
+    // Voice can't work without speech synthesis.
+    this.setVoiceEnabled(isSupported);
   }
 
   setSpeechControlsEnabled(isEnabled) {

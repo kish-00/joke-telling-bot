@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Voice is off by default — the `Play / Stop / Replay` controls and voice settings stay hidden until the user toggles Voice on; benign `interrupted`/`canceled` speech errors no longer show as failures
+- Credit lines link to the credited author's page; removed the Comedy legends panel
 - Service worker now fetches same-origin assets network-first with cache fallback, fixing a stale-stylesheet bug where the precache pinned an old `styles/main.css` for the session
 - Verdict buttons are now icon-only: Like morphs 👍 to 😂 and floats a laughing emoji over the joke card; Bomb morphs 💣 to 💥 and floats an explosion emoji, with a shake instead of a pop
 - Reaction motion, timing, and randomized variants are modeled on YouTube's reaction animation; everything respects `prefers-reduced-motion`
@@ -11,7 +13,7 @@
 
 - Added 👍/💣 verdict buttons; bombed jokes are re-served less often and liked ones more often via weighted picking (`src/reactions.js`)
 - Added the Classics category with public-domain folk jokes
-- Added credit lines for named authors, with a Comedy legends panel linking to official sources
+- Added credit lines for named authors
 - Expanded README with architecture, deployment, troubleshooting, and browser support details
 - Added `CONTRIBUTING.md` with development, testing, and pull request guidelines
 - Added bug report and feature request issue templates

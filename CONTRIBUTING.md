@@ -91,10 +91,14 @@ The project aims to stay keyboard-friendly and screen-reader friendly. When chan
 
 Fallback jokes live in `src/fallbackJokes.js`. The credit line under a joke only appears when a **named human** is credited — anonymous material shows no credit.
 
-- When the joke is yours, set `author` to your name or handle, for example `"kish-00"`. The UI renders it as "By kish-00".
+- When the joke is yours, set `author` to your name or handle, for example `"kish-00"`, and set `url` to the page the credit should link to. The UI renders it as a clickable "By kish-00".
 - Anonymous folk jokes get **no** `author` field. Note their history in an `origin` field instead, for example `"Folk joke in print since the 1800s"`. `origin` is provenance kept for the record; it is not displayed without an author.
 - Do not add jokes copied from copyrighted material. Verbatim routines, bits, or quotes from living or estate-managed comedians are not acceptable, even with credit. Original material, folk tradition, and your own jokes are the only kinds that ship.
 - Keep `source` untouched — it is the provider marker (`jokeapi`/`fallback`) set by the pickers, not part of the joke data.
+
+### Voice
+
+Voice is off by default. The `Play / Stop / Replay` controls and voice settings are hidden until the user toggles Voice on in Settings. When voice is enabled, the bot speaks the joke currently on screen. Any new voice-related UI must stay hidden when voice is disabled.
 
 ### Verdicts
 
@@ -106,6 +110,8 @@ Users can mark jokes as killed or bombed. Verdicts live in `localStorage` under 
 Rating a joke is visual-only feedback (icon swap plus a floating reaction emoji). The status line is reserved for offline, speech, and API messages — do not write verdict feedback into it. Screen-reader users get the same information from `#verdict-announcement`, a visually-hidden live region that `ui.announceVerdict()` writes to. Any animation added there must respect `prefers-reduced-motion` and stay decorative.
 
 ### Service worker
+
+Fetches are **network-first**: navigations and assets always try the network, and the cache answers only when offline. This keeps deploys visible on the very next load.
 
 If you add or rename a cached asset:
 

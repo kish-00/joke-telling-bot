@@ -107,7 +107,15 @@ export class SpeechController {
         utterance.onend = () => this.setState("idle");
       }
 
-      utterance.onerror = () => this.setState("error");
+      utterance.onerror = (event) => {
+        // Interrupted/canceled events come from our own synth.cancel() when a new
+        // joke interrupts narration — they are not failures.
+        if (isBenignSpeechError(event)) {
+          return;
+        }
+
+        this.setState("error");
+      };
 
       return utterance;
     });
@@ -168,4 +176,10 @@ export class SpeechController {
 
     this.replay();
   }
+}
+
+// Interrupted/canceled events come from our own synth.cancel() when a new
+// joke interrupts narration — they are not failures.
+export function isBenignSpeechError(event) {
+  return event?.error === "interrupted" || event?.error === "canceled";
 }

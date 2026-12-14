@@ -20,7 +20,7 @@ let reactions = loadReactions();
 const CLASSICS_SHARE = 0.2;
 
 function speakCurrentJoke() {
-  if (!currentJoke || !speech.supported) {
+  if (!currentJoke || !speech.supported || !settings.voiceEnabled) {
     return;
   }
 
@@ -65,7 +65,7 @@ async function loadJoke() {
     ui.setReactionState(reactions[joke.id], { animate: "none" });
 
     if (joke.source === "fallback" && !fromClassics) {
-      ui.setStatus("Showing an offline joke.", "success");
+      ui.setStatus("Showing a bundled joke.", "success");
     }
 
     speakCurrentJoke();
@@ -100,6 +100,19 @@ function rateJoke(verdict) {
   // reserved for real messages (offline, speech, and API errors).
   ui.spawnReaction(isGood ? "😂" : "💥");
   ui.announceVerdict(isGood ? "Marked as a keeper." : "Bombed.");
+}
+
+function toggleVoice(isEnabled) {
+  settings.voiceEnabled = isEnabled;
+  persistSettings();
+
+  ui.setVoiceEnabled(isEnabled);
+
+  if (isEnabled) {
+    speakCurrentJoke();
+  } else {
+    speech.stop();
+  }
 }
 
 function persistSettings() {
@@ -147,6 +160,10 @@ function initJokeControls() {
   ui.elements.safeMode.addEventListener("change", (event) => {
     settings.safeMode = event.target.checked;
     persistSettings();
+  });
+
+  ui.elements.voiceToggle.addEventListener("change", (event) => {
+    toggleVoice(event.target.checked);
   });
 }
 
@@ -211,6 +228,7 @@ function initSettingsForm() {
   ui.elements.pitch.value = settings.pitch;
   ui.elements.volume.value = settings.volume;
   ui.elements.safeMode.checked = settings.safeMode;
+  ui.setVoiceEnabled(settings.voiceEnabled);
 }
 
 function init() {

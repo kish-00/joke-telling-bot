@@ -16,6 +16,7 @@ class FakeElement {
     this.classList = new FakeClassList();
     this._text = "";
     this.hidden = false;
+    this.checked = false;
     this.disabled = false;
     this.removed = false;
     this.parent = null;
@@ -46,8 +47,18 @@ class FakeElement {
     return this.children.find((c) => c.tagName.toUpperCase() === sel.toUpperCase()) ?? new FakeElement();
   }
   querySelectorAll(sel) {
-    const wanted = sel.replace(/^[.#]/, "");
-    return this.children.filter((c) => c.className === wanted);
+    if (sel.startsWith("#")) {
+      const wanted = sel.slice(1);
+      return this.children.filter((c) => c.attributes.id === wanted);
+    }
+    if (sel.startsWith(".")) {
+      const wanted = sel.slice(1);
+      return this.children.filter((c) => {
+        const cls = c.className || "";
+        return cls.split(/\s+/).includes(wanted);
+      });
+    }
+    return this.children.filter((c) => c.tagName.toUpperCase() === sel.toUpperCase());
   }
   remove() {
     this.removed = true;
@@ -67,7 +78,7 @@ class FakeElement {
 
 const ids = ["joke", "status", "new-joke", "speech-toggle", "speech-stop", "speech-replay",
   "category", "safe-mode", "voice", "rate", "pitch", "volume", "theme-toggle",
-  "voice-toggle", "speech-controls", "speech-settings",
+  "voice-toggle", "voice-support-hint", "speech-controls", "speech-settings",
   "verdict-good", "verdict-bomb", "verdict-controls", "verdict-reaction",
   "verdict-announcement"];
 
@@ -78,6 +89,9 @@ registry.get("speech-controls").hidden = true;
 registry.get("speech-settings").hidden = true;
 registry.get("verdict-announcement").setAttribute("role", "status");
 registry.get("verdict-announcement").setAttribute("aria-live", "polite");
+registry.get("voice-toggle").tagName = "INPUT";
+registry.get("voice-toggle").setAttribute("type", "checkbox");
+registry.get("voice-toggle").setAttribute("role", "switch");
 
 // The verdict buttons carry their icon spans in the real markup.
 for (const [id, idle, active] of [
@@ -91,6 +105,14 @@ for (const [id, idle, active] of [
     span._text = text;
     button.append(span);
   }
+}
+
+// The speech-controls row carries its three buttons in the real markup.
+for (const id of ["speech-toggle", "speech-stop", "speech-replay"]) {
+  const button = registry.get(id);
+  button.tagName = "BUTTON";
+  button.type = "button";
+  registry.get("speech-controls").append(button);
 }
 
 globalThis.document = {
@@ -202,4 +224,68 @@ test("voice controls are hidden by default", async () => {
   ui.setVoiceEnabled(false);
   assert.equal(ui.elements.speechControls.hidden, true);
   assert.equal(ui.elements.speechSettings.hidden, true);
+});
+
+test("setSpeechSupported does not reveal panels", async () => {
+  const { UI } = await import("../src/ui.js");
+  const ui = new UI();
+
+  assert.equal(ui.elements.speechControls.hidden, true);
+  assert.equal(ui.elements.speechSettings.hidden, true);
+
+  ui.setSpeechSupported(true);
+  assert.equal(ui.elements.speechControls.hidden, true);
+  assert.equal(ui.elements.speechSettings.hidden, true);
+});
+
+test("speech support only disables buttons, never changes visibility", async () => {
+  const { UI } = await import("../src/ui.js");
+  const ui = new UI();
+
+  ui.setVoiceEnabled(true);
+  assert.equal(ui.elements.speechControls.hidden, false);
+
+  const buttons = ui.elements.speechControls.querySelectorAll("button");
+  buttons.forEach((button) => assert.equal(button.disabled, true));
+
+  ui.setSpeechSupported(true);
+  assert.equal(ui.elements.speechControls.hidden, false);
+  buttons.forEach((button) => assert.equal(button.disabled, false));
+});
+
+test("switch starts unchecked and reflects voiceEnabled", async () => {
+  const { UI } = await import("../src/ui.js");
+  const ui = new UI();
+
+  ui.elements.voiceToggle.checked = false;
+  assert.equal(ui.elements.voiceToggle.checked, false);
+
+  ui.setVoiceEnabled(true);
+  assert.equal(ui.elements.voiceToggle.checked, true);
+
+  ui.setVoiceEnabled(false);
+  assert.equal(ui.elements.voiceToggle.checked, false);
+});
+
+test("setVoiceEnabled toggles panel visibility", async () => {
+  const { UI } = await import("../src/ui.js");
+  const ui = new UI();
+
+  ui.setVoiceEnabled(false);
+  assert.equal(ui.elements.speechControls.hidden, true);
+  assert.equal(ui.elements.speechSettings.hidden, true);
+
+  ui.setVoiceEnabled(true);
+  assert.equal(ui.elements.speechControls.hidden, false);
+  assert.equal(ui.elements.speechSettings.hidden, false);
+
+  ui.setVoiceEnabled(false);
+  assert.equal(ui.elements.speechControls.hidden, true);
+  assert.equal(ui.elements.speechSettings.hidden, true);
+});
+
+test("voice toggle switch uses role switch", () => {
+  const toggle = document.getElementById("voice-toggle");
+  assert.equal(toggle.getAttribute("role"), "switch");
+  assert.equal(toggle.getAttribute("type"), "checkbox");
 });

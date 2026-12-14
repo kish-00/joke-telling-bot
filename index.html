@@ -65,7 +65,7 @@
           <div class="controls">
             <button id="new-joke" class="primary" type="button">Tell me a joke</button>
 
-            <div class="speech-controls" role="group" aria-label="Speech controls" hidden>
+            <div class="speech-controls" id="speech-controls" role="group" aria-label="Speech controls" hidden>
               <button id="speech-toggle" class="secondary" type="button">Play</button>
               <button id="speech-stop" class="secondary" type="button">Stop</button>
               <button id="speech-replay" class="secondary" type="button">Replay</button>
@@ -111,12 +111,16 @@
             <span>Safe mode</span>
           </label>
 
-          <label class="checkbox">
-            <input type="checkbox" id="voice-toggle">
-            <span>Voice</span>
+          <label class="switch">
+            <span class="switch-label">Voice</span>
+            <input type="checkbox" id="voice-toggle" role="switch" aria-label="Voice">
+            <span class="switch-track">
+              <span class="switch-thumb"></span>
+            </span>
           </label>
+          <p id="voice-support-hint" class="hint" hidden>Speech synthesis isn’t supported in this browser.</p>
 
-          <details class="speech-settings" hidden>
+          <details class="speech-settings" id="speech-settings" hidden>
             <summary>Voice settings</summary>
 
             <div class="field">

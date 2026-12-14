@@ -98,7 +98,7 @@ Fallback jokes live in `src/fallbackJokes.js`. The credit line under a joke only
 
 ### Voice
 
-Voice is off by default. The `Play / Stop / Replay` controls and voice settings are hidden until the user toggles Voice on in Settings. When voice is enabled, the bot speaks the joke currently on screen. Any new voice-related UI must stay hidden when voice is disabled.
+Voice is off by default. The `Play / Stop / Replay` controls and voice settings are hidden until the user turns the Voice slide switch on in Settings. When voice is enabled, the bot speaks the joke currently on screen. Any new voice-related UI must stay hidden when voice is disabled.
 
 ### Verdicts
 

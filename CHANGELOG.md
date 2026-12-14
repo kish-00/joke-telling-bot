@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Voice is off by default — the `Play / Stop / Replay` controls and voice settings stay hidden until the user toggles Voice on; benign `interrupted`/`canceled` speech errors no longer show as failures
+- Voice is now a slide switch and is off by default — the `Play / Stop / Replay` controls and voice settings stay hidden until the user turns Voice on; unsupported browsers show a muted hint next to the switch instead of a red status
+- Removed the "Showing a bundled joke." status message — offline fallback jokes now appear silently
+- Benign `interrupted`/`canceled` speech errors no longer show as failures
 - Credit lines link to the credited author's page; removed the Comedy legends panel
 - Service worker now fetches same-origin assets network-first with cache fallback, fixing a stale-stylesheet bug where the precache pinned an old `styles/main.css` for the session
 - Verdict buttons are now icon-only: Like morphs 👍 to 😂 and floats a laughing emoji over the joke card; Bomb morphs 💣 to 💥 and floats an explosion emoji, with a shake instead of a pop

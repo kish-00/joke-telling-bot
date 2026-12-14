@@ -15,6 +15,7 @@ export class UI {
       volume: root.getElementById("volume"),
       themeToggle: root.getElementById("theme-toggle"),
       voiceToggle: root.getElementById("voice-toggle"),
+      voiceSupportHint: root.getElementById("voice-support-hint"),
       speechControls: root.getElementById("speech-controls"),
       speechSettings: root.getElementById("speech-settings"),
       verdictGood: root.getElementById("verdict-good"),
@@ -23,6 +24,10 @@ export class UI {
       verdictReaction: root.getElementById("verdict-reaction"),
       verdictAnnouncement: root.getElementById("verdict-announcement")
     };
+
+    // Speech capability is detected by the host, not probed on every UI
+    // update. Kept off until setSpeechSupported() is called.
+    this.speechSupported = false;
   }
 
   setJoke(joke) {
@@ -172,7 +177,7 @@ export class UI {
   }
 
   setVoiceEnabled(isEnabled) {
-    const { speechControls, speechSettings } = this.elements;
+    const { speechControls, speechSettings, voiceToggle, voiceSupportHint } = this.elements;
 
     [speechControls, speechSettings].forEach((panel) => {
       if (panel) {
@@ -180,13 +185,17 @@ export class UI {
       }
     });
 
-    const speechSupported = Boolean(
-      globalThis.window?.speechSynthesis && globalThis.window?.SpeechSynthesisUtterance
-    );
+    if (voiceToggle) {
+      voiceToggle.checked = isEnabled;
+    }
+
+    if (voiceSupportHint) {
+      voiceSupportHint.hidden = this.speechSupported;
+    }
 
     if (speechControls && isEnabled) {
       speechControls.querySelectorAll("button").forEach((button) => {
-        button.disabled = !speechSupported;
+        button.disabled = !this.speechSupported;
       });
     }
   }
@@ -241,7 +250,9 @@ export class UI {
   }
 
   setSpeechSupported(isSupported) {
-    const { speechToggle, speechStop, speechReplay } = this.elements;
+    const { speechToggle, speechStop, speechReplay, voiceToggle } = this.elements;
+
+    this.speechSupported = isSupported;
 
     [speechToggle, speechStop, speechReplay].forEach((button) => {
       button.disabled = !isSupported;
@@ -251,8 +262,11 @@ export class UI {
       speechToggle.textContent = "Speech unavailable";
     }
 
-    // Voice can't work without speech synthesis.
-    this.setVoiceEnabled(isSupported);
+    if (voiceToggle) {
+      voiceToggle.disabled = !isSupported;
+    }
+
+    // Visibility is owned exclusively by setVoiceEnabled(), never here.
   }
 
   setSpeechControlsEnabled(isEnabled) {

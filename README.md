@@ -13,7 +13,7 @@ Live demo: https://kish-00.github.io/joke-telling-bot/
 - Supports single and two-part jokes
 - Category filtering
 - Safe-mode filtering by default
-- Voice, rate, pitch, and volume settings — voice is off by default; toggle it on to speak jokes
+- Voice, rate, pitch, and volume settings — voice is off by default; reveal it with the slide switch in Settings to speak jokes
 - 👍/💣 verdicts — mark a joke as a keeper or a bomb and the bot re-serves accordingly
 - A "Classics" category of public-domain folk jokes
 - Joke credits shown under every joke — credited authors link to their page
@@ -148,7 +148,7 @@ The app works in modern versions of Chrome, Edge, Firefox, and Safari.
 
 Text-to-speech availability depends on the browser and installed system voices. If the Web Speech API is unavailable, the app still displays jokes and disables speech controls.
 
-Voice is off by default. Toggle the Voice checkbox in Settings to speak jokes; enabling it speaks the joke currently on screen.
+Voice is off by default. Reveal the speech controls with the Voice slide switch in Settings; enabling it speaks the joke currently on screen.
 
 Service workers require HTTPS or `localhost`.
 

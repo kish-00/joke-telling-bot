@@ -45,10 +45,8 @@ async function loadJoke() {
 
   try {
     let joke;
-    let fromClassics = false;
 
     if (settings.category === "Any" && Math.random() < CLASSICS_SHARE) {
-      fromClassics = true;
       joke = randomClassicsJoke(reactions);
     } else {
       joke = await fetchJoke({
@@ -63,10 +61,6 @@ async function loadJoke() {
     // Restore the saved verdict without replaying the animation — it
     // should only play on an actual rating action.
     ui.setReactionState(reactions[joke.id], { animate: "none" });
-
-    if (joke.source === "fallback" && !fromClassics) {
-      ui.setStatus("Showing a bundled joke.", "success");
-    }
 
     speakCurrentJoke();
   } catch (error) {
@@ -170,10 +164,9 @@ function initJokeControls() {
 function initSpeech() {
   ui.setSpeechSupported(speech.supported);
 
-  if (!speech.supported) {
-    ui.setStatus("Speech synthesis isn’t supported in this browser.", "error");
-    return;
-  }
+  // Re-apply voice state now that support is known so the disabled switch
+  // and support hint reflect the real capability.
+  ui.setVoiceEnabled(settings.voiceEnabled);
 
   const updateVoices = (voices) => {
     ui.populateVoices(voices, settings.voiceURI);

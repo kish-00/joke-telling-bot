@@ -1,4 +1,4 @@
-const CACHE_VERSION = "got-jokes-v4";
+const CACHE_VERSION = "got-jokes-v5";
 
 const APP_SHELL = [
   "./",
@@ -10,12 +10,25 @@ const APP_SHELL = [
   "./src/api.js",
   "./src/speech.js",
   "./src/settings.js",
-  "./src/ui.js",
   "./src/reactions.js",
+  "./src/ui.js",
   "./src/fallbackJokes.js",
   "./assets/dancing-robot.gif",
   "./assets/dancing-robot.webp"
 ];
+
+function networkFirst(request) {
+  return fetch(request)
+    .then((response) => {
+      if (response && response.status === 200 && response.type === "basic") {
+        const copy = response.clone();
+        caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+      }
+
+      return response;
+    })
+    .catch(() => caches.match(request));
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -56,35 +69,27 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
-          return response;
-        })
-        .catch(async () => {
-          const cached = await caches.match(request);
-          return cached || (await caches.match("./index.html"));
-        })
+      networkFirst(request).then(
+        (response) => response || caches.match("./index.html")
+      )
     );
 
     return;
   }
 
+  // Assets are network-first so a deploy is visible on the very next load.
+  // The cache only answers when the network is unavailable (offline use);
+  // serving cache-first here once pinned a stale stylesheet, because the
+  // precache fetched it inside the origin's short-lived HTTP cache window.
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const network = fetch(request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === "basic") {
-            const copy = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
-          }
-
-          return response;
+    networkFirst(request).then(
+      (response) =>
+        response ||
+        new Response("Offline", {
+          status: 504,
+          statusText: "Offline",
+          headers: { "Content-Type": "text/plain" }
         })
-        .catch(() => cached);
-
-      return cached || network;
-    })
+    )
   );
 });

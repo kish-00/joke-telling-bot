@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Service worker now fetches same-origin assets network-first with cache fallback, fixing a stale-stylesheet bug where the precache pinned an old `styles/main.css` for the session
 - Verdict buttons are now icon-only: Like morphs 👍 to 😂 and floats a laughing emoji over the joke card; Bomb morphs 💣 to 💥 and floats an explosion emoji, with a shake instead of a pop
 - Reaction motion, timing, and randomized variants are modeled on YouTube's reaction animation; everything respects `prefers-reduced-motion`
 - Verdict feedback is now motion-only on screen — status line reserved for offline and error messages, with a visually-hidden live region announcing verdicts to screen readers

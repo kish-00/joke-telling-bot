@@ -129,6 +129,8 @@ Only original, folk-tradition, and community-submitted jokes ship. Verbatim rout
 
 The service worker caches the app shell so the site can load offline. If JokeAPI cannot be reached, the app serves a joke from the bundled fallback list and shows an offline status message.
 
+Fetches are **network-first**: navigations and assets always try the network, and the cache answers only when you are offline. That keeps deploys visible on the very next load — an earlier cache-first asset strategy once pinned a stale stylesheet for the length of a session.
+
 When adding or renaming cached assets:
 
 1. Add the file to `APP_SHELL` in `sw.js`.

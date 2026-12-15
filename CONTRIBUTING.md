@@ -171,7 +171,7 @@ Before opening a pull request that touches speech:
 2. Confirm automatic narration and Play both speak after Voice is enabled.
 3. Confirm Pause, Resume, Stop, and Replay behave correctly.
 4. Confirm a speak failure shows a recoverable error and Retry recovers.
-5. On Linux, confirm Brave launched with `--enable-speech-dispatcher` reports a non-empty voice list and produces audible output. By default this is espeak-ng (robotic); if Piper is installed per the README, select "Alba (Piper)" from the voice list and confirm clearer output.
+5. On Linux, confirm Brave launched with `--enable-speech-dispatcher` reports a non-empty voice list and produces audible output. By default this is espeak-ng (robotic); if Piper is installed per the README, select "Alan (Piper)" from the voice list and confirm clearer output.
 
 ## Pull requests
 

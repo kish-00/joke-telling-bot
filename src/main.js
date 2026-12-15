@@ -184,9 +184,10 @@ function handleSpeechStatus(status) {
   ui.setSpeechStatus(status);
 
   if (status.error) {
-    const message =
+    const message = (
       SPEECH_ERROR_MESSAGES[status.error.code] ||
-      SPEECH_ERROR_MESSAGES["speak-failed"].replace("{code}", status.error.code);
+      SPEECH_ERROR_MESSAGES["speak-failed"]
+    ).replace("{code}", status.error.code);
 
     ui.setStatus(message, "error");
     lastSpeechErrorMessage = message;

@@ -224,9 +224,9 @@ pipx install piper-tts
 
 # 2. Download the en_GB-alan-medium model (male Great Britain / London-area English)
 mkdir -p ~/.local/share/piper
-curl -sL -o ~/.local/share/piper/en_GB-alan-medium.onnx \
+curl -fsSL -o ~/.local/share/piper/en_GB-alan-medium.onnx \
   https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alan/medium/en_GB-alan-medium.onnx
-curl -sL -o ~/.local/share/piper/en_GB-alan-medium.onnx.json \
+curl -fsSL -o ~/.local/share/piper/en_GB-alan-medium.onnx.json \
   https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alan/medium/en_GB-alan-medium.onnx.json
 
 # 3. Wrapper: synthesises with Piper, plays via PipeWire (Stop kills playback)
@@ -249,13 +249,17 @@ done
 [ "${#parts[@]}" -eq 0 ] && exit 0
 text=$(printf '%s ' "${parts[@]}"); text="${text% }"
 length_scale=1.0
-if [ -n "$rate" ] && [ "$rate" -eq "$rate" ] 2>/dev/null && [ "$rate" -gt 0 ]; then
-  length_scale=$(awk -v r="$rate" 'BEGIN { v = 100.0 / r; if (v < 0.5) v = 0.5; if (v > 2.0) v = 2.0; printf "%.3f", v }')
+if [ -n "$rate" ] && [ "$rate" -eq "$rate" ] 2>/dev/null; then
+  length_scale=$(awk -v r="$rate" 'BEGIN { v = exp(-r * log(3) / 100); if (v < 0.5) v = 0.5; if (v > 2.0) v = 2.0; printf "%.3f", v }')
 fi
 tmp_wav="$(mktemp /tmp/piper-speak.XXXXXX.wav)"
 trap 'rm -f "$tmp_wav"' EXIT
-printf '%s' "$text" | "$PIPER" -m "$MODEL" -c "$CONFIG" --length-scale "$length_scale" -f "$tmp_wav" 2>/dev/null
-exec pw-play "$tmp_wav" 2>/dev/null
+if ! printf '%s' "$text" | "$PIPER" -m "$MODEL" -c "$CONFIG" --length-scale "$length_scale" -f "$tmp_wav" 2>/dev/null; then
+  exit 1
+fi
+exec {wav_fd}<"$tmp_wav"
+rm -f "$tmp_wav"
+exec pw-play "/proc/self/fd/$wav_fd" 2>/dev/null
 EOF
 
 # 4. speech-dispatcher generic module config
@@ -264,8 +268,8 @@ cat > ~/.config/speech-dispatcher/modules/piper.conf <<'EOF'
 # Piper neural TTS output module for speech-dispatcher.
 Debug 0
 GenericExecuteSynth \
-"exec /home/kish/.local/bin/piper-speak --rate $RATE \"$DATA\""
-GenericCmdDependency "/home/kish/.local/bin/piper-speak"
+"exec __HOME__/.local/bin/piper-speak --rate $RATE \"$DATA\""
+GenericCmdDependency "__HOME__/.local/bin/piper-speak"
 GenericSoundIconFolder "/usr/share/sounds/sound-icons/"
 GenericPunctNone ""
 GenericPunctSome "--punct=\"()[]{};:\""
@@ -280,13 +284,20 @@ DefaultVoice "Alan (Piper)"
 EOF
 
 # 5. Register piper (and keep espeak-ng) in user speech-dispatcher config
-cp /etc/speech-dispatcher/speechd.conf ~/.config/speech-dispatcher/speechd.conf
+# --update=none preserves any existing user configuration.
+cp --update=none /etc/speech-dispatcher/speechd.conf ~/.config/speech-dispatcher/speechd.conf
 sed -i 's/^# DefaultModule espeak-ng/DefaultModule piper/' ~/.config/speech-dispatcher/speechd.conf
 grep -q 'AddModule "piper"' ~/.config/speech-dispatcher/speechd.conf || \
-  sed -i '/^#AddModule "voxin"/a AddModule "piper"                     "sd_generic"   "\/home\/kish\/.config\/speech-dispatcher\/modules\/piper.conf"' \
+  sed -i '/^#AddModule "voxin"/a AddModule "piper"                     "sd_generic"   "__HOME__\/.config\/speech-dispatcher\/modules\/piper.conf"' \
   ~/.config/speech-dispatcher/speechd.conf
 grep -q 'AddModule "espeak-ng"' ~/.config/speech-dispatcher/speechd.conf || \
   sed -i '/AddModule "piper"/a AddModule "espeak-ng"                "sd_espeak-ng" "espeak-ng.conf"' \
+  ~/.config/speech-dispatcher/speechd.conf
+
+# Resolve absolute paths for the current user. This is required because the
+# systemd user service may not include ~/.local/bin in PATH.
+sed -i "s|__HOME__|$HOME|g" \
+  ~/.config/speech-dispatcher/modules/piper.conf \
   ~/.config/speech-dispatcher/speechd.conf
 
 # 6. Restart speech-dispatcher so the new module loads
@@ -295,7 +306,14 @@ systemctl --user restart speech-dispatcher.service
 
 After restarting, verify `spd-say -L | grep -i piper` lists `Alan (Piper)`. Fully close and relaunch Brave (with `--enable-speech-dispatcher`), enable Voice, and choose **Alan (Piper)** from the voice list — the choice persists in `localStorage`.
 
-To go back to espeak-ng, remove the `piper.conf` and `AddModule` lines, restart speech-dispatcher, and relaunch Brave.
+To go back to espeak-ng, remove the Piper module, restore the default module, restart speech-dispatcher, and relaunch Brave:
+
+```bash
+rm -f ~/.config/speech-dispatcher/modules/piper.conf
+sed -i '/^AddModule "piper" /d; s/^DefaultModule piper$/# DefaultModule espeak-ng/' \
+  ~/.config/speech-dispatcher/speechd.conf
+systemctl --user restart speech-dispatcher.service
+```
 
 ### An offline joke appears
 

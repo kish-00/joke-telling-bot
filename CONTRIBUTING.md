@@ -100,6 +100,22 @@ Fallback jokes live in `src/fallbackJokes.js`. The credit line under a joke only
 
 Voice is off by default. The `Play / Stop / Replay` controls and voice settings are hidden until the user turns the Voice slide switch on in Settings. When voice is enabled, the bot speaks the joke currently on screen. Any new voice-related UI must stay hidden when voice is disabled.
 
+Voice uses the browser-native Web Speech API and installed system voices only. There is no bundled, remote, or server-side TTS fallback.
+
+#### Speech controller contract
+
+`src/speech.js` exposes a capability-first controller:
+
+- `supported` — true only when `speechSynthesis` and `SpeechSynthesisUtterance` exist. This is API support, not voice availability.
+- `capability` — `unsupported`, `loading`, `ready`, or `no-voices`. An empty initial voice list waits up to 3 seconds for `voiceschanged` before reporting `no-voices`, which is recoverable.
+- `state` — `idle`, `queued`, `speaking`, `paused`, or `error`.
+- `speak()` handles synchronous throws, rejected promises, interruption, cancellation, and stale callbacks from replaced requests.
+- `stop()` invalidates pending callbacks before canceling playback.
+- Retry after a failure is explicit — the controller never auto-replays speech that may already be playing.
+
+Host setup (such as Brave's `--enable-speech-dispatcher` flag on Linux) belongs outside web code. Web code must not launch processes or reconfigure the host.
+
+
 ### Verdicts
 
 Users can mark jokes as killed or bombed. Verdicts live in `localStorage` under `got-jokes:reactions` and are read by the weighted picker in `src/reactions.js`:
@@ -141,8 +157,21 @@ Add or update tests when you change:
 - Joke response normalization
 - Error handling
 - Settings parsing or defaults
+- Speech controller lifecycle (voices discovery, speak failures, retry, cancellation)
+
+Speech tests use a fake browser host injected into `SpeechController`. Never patch browser prototypes or rely on wrapper-specific bypasses.
 
 For UI changes, include manual verification steps in the pull request. Browser automation can be added later if the test surface grows.
+
+### Manual speech verification
+
+Before opening a pull request that touches speech:
+
+1. Confirm voice panels stay hidden when Voice is off.
+2. Confirm automatic narration and Play both speak after Voice is enabled.
+3. Confirm Pause, Resume, Stop, and Replay behave correctly.
+4. Confirm a speak failure shows a recoverable error and Retry recovers.
+5. On Linux, confirm Brave launched with `--enable-speech-dispatcher` reports a non-empty voice list and produces audible output.
 
 ## Pull requests
 

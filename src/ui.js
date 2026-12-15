@@ -25,9 +25,15 @@ export class UI {
       verdictAnnouncement: root.getElementById("verdict-announcement")
     };
 
-    // Speech capability is detected by the host, not probed on every UI
-    // update. Kept off until setSpeechSupported() is called.
-    this.speechSupported = false;
+    // Capability, playback state, and the current request's error are set
+    // atomically by setSpeechStatus(). Visibility remains owned by
+    // setVoiceEnabled().
+    this.speechStatus = {
+      capability: "unsupported",
+      state: "idle",
+      error: null
+    };
+    this.voiceEnabled = false;
   }
 
   setJoke(joke) {
@@ -177,7 +183,9 @@ export class UI {
   }
 
   setVoiceEnabled(isEnabled) {
-    const { speechControls, speechSettings, voiceToggle, voiceSupportHint } = this.elements;
+    const { speechControls, speechSettings, voiceToggle } = this.elements;
+
+    this.voiceEnabled = isEnabled;
 
     [speechControls, speechSettings].forEach((panel) => {
       if (panel) {
@@ -189,14 +197,10 @@ export class UI {
       voiceToggle.checked = isEnabled;
     }
 
-    if (voiceSupportHint) {
-      voiceSupportHint.hidden = this.speechSupported;
-    }
+    this.updateVoiceSupportHint();
 
     if (speechControls && isEnabled) {
-      speechControls.querySelectorAll("button").forEach((button) => {
-        button.disabled = !this.speechSupported;
-      });
+      this.updateSpeechControls();
     }
   }
 
@@ -228,53 +232,87 @@ export class UI {
     button.textContent = isBusy ? "Thinking…" : "Tell me a joke";
   }
 
-  setSpeechState(state) {
-    const toggle = this.elements.speechToggle;
+  setSpeechStatus(status = {}) {
+    const { voiceToggle } = this.elements;
+
+    this.speechStatus = {
+      capability: status.capability || "unsupported",
+      state: status.state || "idle",
+      error: status.error || null
+    };
+
+    const { capability } = this.speechStatus;
+
+    if (voiceToggle) {
+      voiceToggle.disabled = capability === "unsupported";
+    }
+
+    this.updateVoiceSupportHint();
+
+    if (this.voiceEnabled) {
+      this.updateSpeechControls();
+    }
+  }
+
+  updateVoiceSupportHint() {
+    const { voiceSupportHint } = this.elements;
+
+    if (!voiceSupportHint) {
+      return;
+    }
+
+    const { capability } = this.speechStatus;
+
+    if (capability === "ready") {
+      voiceSupportHint.hidden = true;
+      return;
+    }
+
+    voiceSupportHint.hidden = false;
+    voiceSupportHint.textContent =
+      capability === "loading"
+        ? "Looking for system voices…"
+        : capability === "no-voices"
+          ? "No system voices are available. Install one, then retry."
+          : "Speech synthesis isn’t supported in this browser.";
+  }
+
+  updateSpeechControls() {
+    const { speechToggle, speechStop, speechReplay } = this.elements;
+    const { capability, state } = this.speechStatus;
+    const canUseSpeech = capability !== "unsupported";
+    const waitingForVoices = capability === "loading" || state === "queued";
+
+    speechToggle.textContent = this.getSpeechToggleLabel();
+    speechToggle.disabled = !canUseSpeech || waitingForVoices;
+    speechStop.disabled = !["queued", "speaking", "paused"].includes(state);
+    speechReplay.disabled = !canUseSpeech;
+  }
+
+  getSpeechToggleLabel() {
+    const { capability, state } = this.speechStatus;
+
+    if (capability === "unsupported") {
+      return "Speech unavailable";
+    }
 
     if (state === "speaking") {
-      toggle.textContent = "Pause";
-      return;
+      return "Pause";
     }
 
     if (state === "paused") {
-      toggle.textContent = "Resume";
-      return;
+      return "Resume";
     }
 
-    if (state === "error") {
-      toggle.textContent = "Retry";
-      return;
+    if (state === "queued") {
+      return capability === "loading" ? "Waiting for voices…" : "Starting…";
     }
 
-    toggle.textContent = "Play";
-  }
-
-  setSpeechSupported(isSupported) {
-    const { speechToggle, speechStop, speechReplay, voiceToggle } = this.elements;
-
-    this.speechSupported = isSupported;
-
-    [speechToggle, speechStop, speechReplay].forEach((button) => {
-      button.disabled = !isSupported;
-    });
-
-    if (!isSupported) {
-      speechToggle.textContent = "Speech unavailable";
+    if (state === "error" || capability === "no-voices") {
+      return "Retry";
     }
 
-    if (voiceToggle) {
-      voiceToggle.disabled = !isSupported;
-    }
-
-    // Visibility is owned exclusively by setVoiceEnabled(), never here.
-  }
-
-  setSpeechControlsEnabled(isEnabled) {
-    const { speechToggle, speechStop, speechReplay } = this.elements;
-
-    [speechToggle, speechStop, speechReplay].forEach((button) => {
-      button.disabled = !isEnabled;
-    });
+    return "Play";
   }
 
   populateVoices(voices, selectedVoiceURI = "") {
@@ -283,8 +321,11 @@ export class UI {
 
     const defaultOption = document.createElement("option");
     defaultOption.value = "";
-    defaultOption.textContent = "Browser default voice";
+    defaultOption.textContent = voices.length
+      ? "Browser default voice"
+      : "No system voices found";
     select.append(defaultOption);
+    select.disabled = voices.length === 0;
 
     const uniqueVoices = new Map();
 
@@ -294,9 +335,8 @@ export class UI {
       }
     });
 
-    Array.from(uniqueVoices.values())
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .forEach((voice) => {
+    // Preserve the browser-provided voice-list order, not alphabetical order.
+    Array.from(uniqueVoices.values()).forEach((voice) => {
         const option = document.createElement("option");
         option.value = voice.voiceURI;
         option.textContent = `${voice.name} (${voice.lang})`;

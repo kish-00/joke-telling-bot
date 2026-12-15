@@ -19,6 +19,24 @@ let reactions = loadReactions();
 // collection so the category stays discoverable while online.
 const CLASSICS_SHARE = 0.2;
 
+const SPEECH_ERROR_MESSAGES = {
+  "no-voices": "No system voices are available. Install one, then retry.",
+  "voice-discovery-failed": "Speech voices could not be read from the browser. Try again.",
+  "not-allowed": "Speech was blocked by the browser. Allow speech, then retry.",
+  "synthesis-failed": "Speech synthesis failed. Try replaying the joke.",
+  "synthesis-unavailable": "This browser has no speech engine. On Linux Brave, relaunch with --enable-speech-dispatcher.",
+  "voice-unavailable": "The selected voice is unavailable. Choose another voice and retry.",
+  "language-unavailable": "No installed voice supports this language. Choose another voice and retry.",
+  "audio-busy": "The audio device is busy. Try again in a moment.",
+  "audio-hardware": "The audio device could not be used. Check your sound output and retry.",
+  "network": "The speech service could not be reached. Check your connection and retry.",
+  "text-too-long": "This joke is too long for the speech engine. Try a shorter joke.",
+  "cancel-failed": "Speech could not stop current playback. Try again.",
+  "speak-failed": "Speech failed ({code}). Try replaying the joke."
+};
+
+let lastSpeechErrorMessage = "";
+
 function speakCurrentJoke() {
   if (!currentJoke || !speech.supported || !settings.voiceEnabled) {
     return;
@@ -31,6 +49,7 @@ function speakCurrentJoke() {
 
   speech.speak(parts, {
     voiceURI: settings.voiceURI,
+    lang: currentJoke.lang || document.documentElement.lang,
     rate: settings.rate,
     pitch: settings.pitch,
     volume: settings.volume
@@ -161,11 +180,30 @@ function initJokeControls() {
   });
 }
 
-function initSpeech() {
-  ui.setSpeechSupported(speech.supported);
+function handleSpeechStatus(status) {
+  ui.setSpeechStatus(status);
 
-  // Re-apply voice state now that support is known so the disabled switch
-  // and support hint reflect the real capability.
+  if (status.error) {
+    const message =
+      SPEECH_ERROR_MESSAGES[status.error.code] ||
+      SPEECH_ERROR_MESSAGES["speak-failed"].replace("{code}", status.error.code);
+
+    ui.setStatus(message, "error");
+    lastSpeechErrorMessage = message;
+    return;
+  }
+
+  if (lastSpeechErrorMessage) {
+    ui.setStatus("");
+    lastSpeechErrorMessage = "";
+  }
+}
+
+function initSpeech() {
+  ui.setSpeechStatus(speech.getStatus());
+
+  // Re-apply voice state now that capability is known so the disabled switch,
+  // support hint, and controls reflect the real browser state.
   ui.setVoiceEnabled(settings.voiceEnabled);
 
   const updateVoices = (voices) => {
@@ -174,13 +212,7 @@ function initSpeech() {
 
   updateVoices(speech.getVoices());
   speech.onVoicesChanged(updateVoices);
-  speech.onStateChange((state) => {
-    ui.setSpeechState(state);
-
-    if (state === "error") {
-      ui.setStatus("Speech failed. Try replaying the joke.", "error");
-    }
-  });
+  speech.onStatusChange(handleSpeechStatus);
 
   ui.elements.speechToggle.addEventListener("click", () => {
     speech.toggle();

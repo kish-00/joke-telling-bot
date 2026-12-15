@@ -226,19 +226,19 @@ test("voice controls are hidden by default", async () => {
   assert.equal(ui.elements.speechSettings.hidden, true);
 });
 
-test("setSpeechSupported does not reveal panels", async () => {
+test("setSpeechStatus does not reveal panels", async () => {
   const { UI } = await import("../src/ui.js");
   const ui = new UI();
 
   assert.equal(ui.elements.speechControls.hidden, true);
   assert.equal(ui.elements.speechSettings.hidden, true);
 
-  ui.setSpeechSupported(true);
+  ui.setSpeechStatus({ capability: "ready", state: "idle", error: null });
   assert.equal(ui.elements.speechControls.hidden, true);
   assert.equal(ui.elements.speechSettings.hidden, true);
 });
 
-test("speech support only disables buttons, never changes visibility", async () => {
+test("speech capability only disables buttons, never changes visibility", async () => {
   const { UI } = await import("../src/ui.js");
   const ui = new UI();
 
@@ -248,9 +248,13 @@ test("speech support only disables buttons, never changes visibility", async () 
   const buttons = ui.elements.speechControls.querySelectorAll("button");
   buttons.forEach((button) => assert.equal(button.disabled, true));
 
-  ui.setSpeechSupported(true);
+  ui.setSpeechStatus({ capability: "ready", state: "idle", error: null });
   assert.equal(ui.elements.speechControls.hidden, false);
-  buttons.forEach((button) => assert.equal(button.disabled, false));
+
+  // Play and Replay can be used; Stop stays disabled while nothing is speaking.
+  assert.equal(ui.elements.speechToggle.disabled, false);
+  assert.equal(ui.elements.speechStop.disabled, true);
+  assert.equal(ui.elements.speechReplay.disabled, false);
 });
 
 test("switch starts unchecked and reflects voiceEnabled", async () => {
@@ -288,4 +292,48 @@ test("voice toggle switch uses role switch", () => {
   const toggle = document.getElementById("voice-toggle");
   assert.equal(toggle.getAttribute("role"), "switch");
   assert.equal(toggle.getAttribute("type"), "checkbox");
+});
+
+test("populateVoices preserves browser voice-list order", async () => {
+  const { UI } = await import("../src/ui.js");
+  const ui = new UI();
+
+  ui.setVoiceEnabled(true);
+  ui.populateVoices(
+    [
+      { voiceURI: "voice-zebra", name: "Zebra", lang: "en-US" },
+      { voiceURI: "voice-alice", name: "Alice", lang: "en-US" },
+      { voiceURI: "voice-michael", name: "Michael", lang: "en-US" }
+    ],
+    ""
+  );
+
+  const options = ui.elements.voice.querySelectorAll("option");
+  const voicesInOrder = Array.from(options).slice(1).map((o) => o.textContent);
+
+  assert.deepEqual(voicesInOrder, [
+    "Zebra (en-US)",
+    "Alice (en-US)",
+    "Michael (en-US)"
+  ]);
+});
+
+test("queued speech shows Starting when voices are ready", async () => {
+  const { UI } = await import("../src/ui.js");
+  const ui = new UI();
+
+  ui.setVoiceEnabled(true);
+  ui.setSpeechStatus({ capability: "ready", state: "queued", error: null });
+
+  assert.equal(ui.elements.speechToggle.textContent, "Starting…");
+});
+
+test("queued speech shows Waiting for voices when discovery is loading", async () => {
+  const { UI } = await import("../src/ui.js");
+  const ui = new UI();
+
+  ui.setVoiceEnabled(true);
+  ui.setSpeechStatus({ capability: "loading", state: "queued", error: null });
+
+  assert.equal(ui.elements.speechToggle.textContent, "Waiting for voices…");
 });

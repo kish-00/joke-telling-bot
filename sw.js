@@ -1,4 +1,4 @@
-const CACHE_VERSION = "got-jokes-v7";
+const CACHE_VERSION = "got-jokes-v8";
 
 const APP_SHELL = [
   "./",

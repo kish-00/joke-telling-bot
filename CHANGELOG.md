@@ -3,9 +3,15 @@
 ## Unreleased
 
 - Voice is now a slide switch and is off by default — the `Play / Stop / Replay` controls and voice settings stay hidden until the user turns Voice on; unsupported browsers show a muted hint next to the switch instead of a red status
+- Reworked `src/speech.js` as a capability-first controller separating API support, voice readiness, and playback state; speech now waits up to 3 seconds for asynchronous voice discovery and reports a recoverable `no-voices` state instead of failing silently
+- `speak()` now handles synchronous throws, rejected promises, interruption, cancellation, and stale callbacks from replaced requests without escaping or leaving a false speaking state
+- Retry after a speak failure is explicit and never auto-replays audio that may already be playing
+- Utterances now speak with the joke's language (`en` from JokeAPI, otherwise the document language) and name native error codes (`synthesis-unavailable`, `voice-unavailable`, `language-unavailable`, `audio-busy`, `audio-hardware`, `network`, `text-too-long`) so failures diagnose themselves instead of reporting a generic "Speech failed."
+- Speech status and errors are surfaced through one atomic status snapshot; the UI renders distinct hints for unsupported, voice discovery, no voices, and speak failures
 - Removed the "Showing a bundled joke." status message — offline fallback jokes now appear silently
 - Benign `interrupted`/`canceled` speech errors no longer show as failures
 - Credit lines link to the credited author's page; removed the Comedy legends panel
+- Documented Linux Brave speech-dispatcher setup (`--enable-speech-dispatcher`) in README and CONTRIBUTING
 - Service worker now fetches same-origin assets network-first with cache fallback, fixing a stale-stylesheet bug where the precache pinned an old `styles/main.css` for the session
 - Verdict buttons are now icon-only: Like morphs 👍 to 😂 and floats a laughing emoji over the joke card; Bomb morphs 💣 to 💥 and floats an explosion emoji, with a shake instead of a pop
 - Reaction motion, timing, and randomized variants are modeled on YouTube's reaction animation; everything respects `prefers-reduced-motion`

@@ -167,6 +167,53 @@ Check that:
 - A system voice is installed.
 - The browser has not blocked audio playback.
 
+#### Linux: Brave and Chromium require speech-dispatcher
+
+On Linux, Chromium-based browsers (including Brave) only expose Web Speech voices when launched with `--enable-speech-dispatcher` and a working `speech-dispatcher` socket. If `speechSynthesis.getVoices()` returns an empty list:
+
+1. Make sure `speech-dispatcher` is installed and running:
+
+   ```bash
+   sudo apt install speech-dispatcher speech-dispatcher-espeak-ng
+   systemctl --user enable --now speech-dispatcher.socket
+   ```
+
+2. Launch Brave with the required flag:
+
+   ```bash
+   brave-browser-stable --enable-speech-dispatcher
+   ```
+
+3. To make the flag persistent, copy the desktop entry and add it to every `Exec=` line:
+
+   ```bash
+   cp /usr/share/applications/brave-browser.desktop ~/.local/share/applications/
+   sed -i '/^Exec=/{/--enable-speech-dispatcher/!s#brave-browser-stable#brave-browser-stable --enable-speech-dispatcher#;}' \
+     ~/.local/share/applications/brave-browser.desktop
+   desktop-file-validate ~/.local/share/applications/brave-browser.desktop
+   update-desktop-database ~/.local/share/applications
+   ```
+
+   Do the same for `com.brave.Browser.desktop` if you use that entry.
+
+4. Verify speech-dispatcher works end to end:
+
+   ```bash
+   spd-say -w "Testing speech dispatcher"
+   ```
+
+5. Fully close all Brave windows, then relaunch Brave and check `speechSynthesis.getVoices()` in the browser console. The list should be non-empty.
+
+Some browsers load voices asynchronously or only expose them after a short delay. The app listens for `voiceschanged`, but you may need to reload the page once in browsers that populate voices late. On Linux, an empty voice list often means Brave was launched without `--enable-speech-dispatcher`.
+
+### Speech fails with "No system voices are available"
+
+This means the browser supports Web Speech but found no installed system voices. Install a voice package such as `espeak-ng` through `speech-dispatcher-espeak-ng`, then reload the page and retry.
+
+### Speech fails with "Speech was blocked by the browser"
+
+Browsers may block speech until the user interacts with the page. Click "Tell me a joke" or enable Voice first, then retry speech.
+
 ### An offline joke appears
 
 This means JokeAPI could not be reached. The app falls back to a bundled joke so it remains usable offline.

@@ -214,6 +214,89 @@ This means the browser supports Web Speech but found no installed system voices.
 
 Browsers may block speech until the user interacts with the page. Click "Tell me a joke" or enable Voice first, then retry speech.
 
+### Voice sounds robotic (Linux)
+
+The only system voice installed by default is espeak-ng, a formant synthesizer that sounds robotic. For a clearer, more natural voice, install [Piper](https://github.com/rhasspy/piper) (neural TTS) and expose it through speech-dispatcher:
+
+```bash
+# 1. Install Piper
+pipx install piper-tts
+
+# 2. Download the en_GB-alba-medium model
+mkdir -p ~/.local/share/piper
+curl -sL -o ~/.local/share/piper/en_GB-alba-medium.onnx \
+  https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alba/medium/en_GB-alba-medium.onnx
+curl -sL -o ~/.local/share/piper/en_GB-alba-medium.onnx.json \
+  https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alba/medium/en_GB-alba-medium.onnx.json
+
+# 3. Wrapper: synthesises with Piper, plays via PipeWire (Stop kills playback)
+install -m 0755 /dev/stdin ~/.local/bin/piper-speak <<'EOF'
+#!/bin/bash
+set -u
+MODEL="$HOME/.local/share/piper/en_GB-alba-medium.onnx"
+CONFIG="$HOME/.local/share/piper/en_GB-alba-medium.onnx.json"
+PIPER="$HOME/.local/bin/piper"
+rate=""
+parts=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --rate) rate="${2:-}"; shift 2 ;;
+    --rate=*) rate="${1#--rate=}"; shift ;;
+    --) shift; while [ $# -gt 0 ]; do parts+=("$1"); shift; done; break ;;
+    *) parts+=("$1"); shift ;;
+  esac
+done
+[ "${#parts[@]}" -eq 0 ] && exit 0
+text=$(printf '%s ' "${parts[@]}"); text="${text% }"
+length_scale=1.0
+if [ -n "$rate" ] && [ "$rate" -eq "$rate" ] 2>/dev/null && [ "$rate" -gt 0 ]; then
+  length_scale=$(awk -v r="$rate" 'BEGIN { v = 100.0 / r; if (v < 0.5) v = 0.5; if (v > 2.0) v = 2.0; printf "%.3f", v }')
+fi
+tmp_wav="$(mktemp /tmp/piper-speak.XXXXXX.wav)"
+trap 'rm -f "$tmp_wav"' EXIT
+printf '%s' "$text" | "$PIPER" -m "$MODEL" -c "$CONFIG" --length-scale "$length_scale" -f "$tmp_wav" 2>/dev/null
+exec pw-play "$tmp_wav" 2>/dev/null
+EOF
+
+# 4. speech-dispatcher generic module config
+mkdir -p ~/.config/speech-dispatcher/modules
+cat > ~/.config/speech-dispatcher/modules/piper.conf <<'EOF'
+# Piper neural TTS output module for speech-dispatcher.
+Debug 0
+GenericExecuteSynth \
+"exec /home/kish/.local/bin/piper-speak --rate $RATE \"$DATA\""
+GenericCmdDependency "/home/kish/.local/bin/piper-speak"
+GenericSoundIconFolder "/usr/share/sounds/sound-icons/"
+GenericPunctNone ""
+GenericPunctSome "--punct=\"()[]{};:\""
+GenericPunctMost "--punct=\"()[]{};:\""
+GenericPunctAll "--punct"
+GenericStripPunctChars "\"`\\$"
+GenericLanguage "en" "en_GB" "utf-8"
+GenericLanguage "en" "en_US" "utf-8"
+GenericDefaultCharset "utf-8"
+AddVoice "en_GB" "FEMALE1" "Alba (Piper)"
+DefaultVoice "Alba (Piper)"
+EOF
+
+# 5. Register piper (and keep espeak-ng) in user speech-dispatcher config
+cp /etc/speech-dispatcher/speechd.conf ~/.config/speech-dispatcher/speechd.conf
+sed -i 's/^# DefaultModule espeak-ng/DefaultModule piper/' ~/.config/speech-dispatcher/speechd.conf
+grep -q 'AddModule "piper"' ~/.config/speech-dispatcher/speechd.conf || \
+  sed -i '/^#AddModule "voxin"/a AddModule "piper"                     "sd_generic"   "\/home\/kish\/.config\/speech-dispatcher\/modules\/piper.conf"' \
+  ~/.config/speech-dispatcher/speechd.conf
+grep -q 'AddModule "espeak-ng"' ~/.config/speech-dispatcher/speechd.conf || \
+  sed -i '/AddModule "piper"/a AddModule "espeak-ng"                "sd_espeak-ng" "espeak-ng.conf"' \
+  ~/.config/speech-dispatcher/speechd.conf
+
+# 6. Restart speech-dispatcher so the new module loads
+systemctl --user restart speech-dispatcher.service
+```
+
+After restarting, verify `spd-say -L | grep -i piper` lists `Alba (Piper)`. Fully close and relaunch Brave (with `--enable-speech-dispatcher`), enable Voice, and choose **Alba (Piper)** from the voice list — the choice persists in `localStorage`.
+
+To go back to espeak-ng, remove the `piper.conf` and `AddModule` lines, restart speech-dispatcher, and relaunch Brave.
+
 ### An offline joke appears
 
 This means JokeAPI could not be reached. The app falls back to a bundled joke so it remains usable offline.

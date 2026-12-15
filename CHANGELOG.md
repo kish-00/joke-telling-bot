@@ -7,6 +7,7 @@
 - `speak()` now handles synchronous throws, rejected promises, interruption, cancellation, and stale callbacks from replaced requests without escaping or leaving a false speaking state
 - Retry after a speak failure is explicit and never auto-replays audio that may already be playing
 - Utterances now speak with the joke's language (`en` from JokeAPI, otherwise the document language) and name native error codes (`synthesis-unavailable`, `voice-unavailable`, `language-unavailable`, `audio-busy`, `audio-hardware`, `network`, `text-too-long`) so failures diagnose themselves instead of reporting a generic "Speech failed."
+- Voice quality: espeak-ng (the default Linux engine) sounds robotic. Documented installing Piper neural TTS (`en_GB-alba-medium`) through a user-local speech-dispatcher `sd_generic` module for a clearer voice, selectable as "Alba (Piper)" in the app's voice list.
 - Speech status and errors are surfaced through one atomic status snapshot; the UI renders distinct hints for unsupported, voice discovery, no voices, and speak failures
 - Removed the "Showing a bundled joke." status message — offline fallback jokes now appear silently
 - Benign `interrupted`/`canceled` speech errors no longer show as failures

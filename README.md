@@ -222,19 +222,19 @@ The only system voice installed by default is espeak-ng, a formant synthesizer t
 # 1. Install Piper
 pipx install piper-tts
 
-# 2. Download the en_GB-alba-medium model
+# 2. Download the en_GB-alan-medium model (male Great Britain / London-area English)
 mkdir -p ~/.local/share/piper
-curl -sL -o ~/.local/share/piper/en_GB-alba-medium.onnx \
-  https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alba/medium/en_GB-alba-medium.onnx
-curl -sL -o ~/.local/share/piper/en_GB-alba-medium.onnx.json \
-  https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alba/medium/en_GB-alba-medium.onnx.json
+curl -sL -o ~/.local/share/piper/en_GB-alan-medium.onnx \
+  https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alan/medium/en_GB-alan-medium.onnx
+curl -sL -o ~/.local/share/piper/en_GB-alan-medium.onnx.json \
+  https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alan/medium/en_GB-alan-medium.onnx.json
 
 # 3. Wrapper: synthesises with Piper, plays via PipeWire (Stop kills playback)
 install -m 0755 /dev/stdin ~/.local/bin/piper-speak <<'EOF'
 #!/bin/bash
 set -u
-MODEL="$HOME/.local/share/piper/en_GB-alba-medium.onnx"
-CONFIG="$HOME/.local/share/piper/en_GB-alba-medium.onnx.json"
+MODEL="$HOME/.local/share/piper/en_GB-alan-medium.onnx"
+CONFIG="$HOME/.local/share/piper/en_GB-alan-medium.onnx.json"
 PIPER="$HOME/.local/bin/piper"
 rate=""
 parts=()
@@ -275,8 +275,8 @@ GenericStripPunctChars "\"`\\$"
 GenericLanguage "en" "en_GB" "utf-8"
 GenericLanguage "en" "en_US" "utf-8"
 GenericDefaultCharset "utf-8"
-AddVoice "en_GB" "FEMALE1" "Alba (Piper)"
-DefaultVoice "Alba (Piper)"
+AddVoice "en_GB" "MALE1" "Alan (Piper)"
+DefaultVoice "Alan (Piper)"
 EOF
 
 # 5. Register piper (and keep espeak-ng) in user speech-dispatcher config
@@ -293,7 +293,7 @@ grep -q 'AddModule "espeak-ng"' ~/.config/speech-dispatcher/speechd.conf || \
 systemctl --user restart speech-dispatcher.service
 ```
 
-After restarting, verify `spd-say -L | grep -i piper` lists `Alba (Piper)`. Fully close and relaunch Brave (with `--enable-speech-dispatcher`), enable Voice, and choose **Alba (Piper)** from the voice list — the choice persists in `localStorage`.
+After restarting, verify `spd-say -L | grep -i piper` lists `Alan (Piper)`. Fully close and relaunch Brave (with `--enable-speech-dispatcher`), enable Voice, and choose **Alan (Piper)** from the voice list — the choice persists in `localStorage`.
 
 To go back to espeak-ng, remove the `piper.conf` and `AddModule` lines, restart speech-dispatcher, and relaunch Brave.
 
